@@ -585,6 +585,12 @@ async function submitForm() {
     }
     if (pdf) { data.pdfBase64 = pdf; data.pdfFileName = 'Bon_de_commande_' + fileSafe(values.companyName) + '.pdf'; }
     if (pdfCorr) { data.pdfCorrectionBase64 = pdfCorr; data.pdfCorrectionFileName = 'Bon_de_commande_rectificatif_' + fileSafe(values.companyName) + '.pdf'; }
+    // Récapitulatif prêt à afficher dans l'email (mêmes calculs que le bon de commande)
+    data.recap = rows.filter(r => (r.visible && !r.empty) || r.changed).map(r => ({
+      e: stripEmoji(r.step), b: r.block, l: r.label, v: r.visible ? r.display : '(supprimé)',
+      m: r.priced && r.visible ? Math.round(r.amount * 100) / 100 : null, c: !!r.changed, a: r.changed ? r.before : ''
+    }));
+    data.params = { titre: S.config.params.titre, nomEvenement: S.config.params.nomEvenement, lieuDates: S.config.params.lieuDates, emailContact: S.config.params.emailContact };
     btn.textContent = 'Envoi en cours...';
     await sendToScript(data);
     try { window.localStorage.removeItem('aamb_partenaire_brouillon'); } catch (e) { /* ignore */ }
