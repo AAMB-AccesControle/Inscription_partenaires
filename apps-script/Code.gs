@@ -112,6 +112,8 @@ function valeurCellule_(key, v) {
   const s = String(v);
   if (key === 'timestamp') { const d = new Date(s); return isNaN(d) ? s : d; }
   if (/^(0|[1-9]\d{0,6})$/.test(s)) return Number(s);   // quantités (0, 4, 12…) mais pas « 0612… »
+  // « +33 6… » ou « =… » seraient pris pour une formule (#ERROR!) : l'apostrophe force le texte
+  if (/^[=+\-@]/.test(s)) return "'" + s;
   return s;
 }
 function colLetter_(n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
