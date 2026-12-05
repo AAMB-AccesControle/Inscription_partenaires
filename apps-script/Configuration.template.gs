@@ -272,15 +272,7 @@ function cfg_miseEnForme_(sh, nbCols) {
   var idRange = sh.getRange(2, CFG_COL.id, maxRows - 1, 1);
   sh.getRange(2, CFG_COL.condId, maxRows - 1, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInRange(idRange, true).setAllowInvalid(true).build());
 
-  var rules = [];
-  var f = function (formula, bg, fc, bold) {
-    var b = SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(formula).setBackground(bg).setRanges([sh.getRange(2, 1, maxRows - 1, nbCols)]);
-    if (fc) b.setFontColor(fc); if (bold) b.setBold(true); rules.push(b.build());
-  };
-  f('=LEFT($B2,2)="A "', '#0a4c6a', '#ffffff', true);
-  f('=LEFT($B2,2)="B "', '#d6e6ee', '#0a4c6a', true);
-  f('=OR(LEFT($B2,2)="C ",LEFT($B2,2)="D ")', '#fff8e1', '#6d5200', false);
-  sh.setConditionalFormatRules(rules);
+  cfg_appliquerCouleurs(sh);
 
   var notes = {
     1: 'Le texte de la question tel qu\'il s\'affiche. Pour les lignes A, B, C, D : le titre ou le texte.',
@@ -299,6 +291,26 @@ function cfg_miseEnForme_(sh, nbCols) {
     var prot = sh.getRange(2, CFG_COL.id, maxRows - 1, 1).protect().setDescription('Identifiants techniques');
     prot.setWarningOnly(true);
   } catch (err) { /* ignore */ }
+}
+
+/* Couleurs des lignes selon le type (étape, bloc, information).
+   Le séparateur des formules dépend de la langue du Google Sheet. */
+function cfg_appliquerCouleurs(sh) {
+  sh = sh || SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CFG_SHEET);
+  var loc = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetLocale() || 'en';
+  var sep = /^(en|ja|zh|ko|he|th|hi|ms|fil)/.test(loc) ? ',' : ';';
+  var range = sh.getRange(2, 1, Math.max(sh.getMaxRows() - 1, 1), sh.getMaxColumns());
+  var rule = function (formula, bg, fc, bold) {
+    var b = SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(formula.replace(/,/g, sep)).setBackground(bg).setRanges([range]);
+    if (fc) b.setFontColor(fc);
+    if (bold) b.setBold(true);
+    return b.build();
+  };
+  sh.setConditionalFormatRules([
+    rule('=LEFT($B2,2)="A "', '#0a4c6a', '#ffffff', true),
+    rule('=LEFT($B2,2)="B "', '#d6e6ee', '#0a4c6a', true),
+    rule('=OR(LEFT($B2,2)="C ",LEFT($B2,2)="D ")', '#fff8e1', '#6d5200', false)
+  ]);
 }
 
 function cfg_creerParametres_(ss) {
