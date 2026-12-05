@@ -3,1168 +3,178 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Formulaire Partenaire - AAMB JTB 2026</title>
+<title>Formulaire Partenaire - AAMB</title>
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo-aamb.png">
 <meta name="theme-color" content="#0a4c6a">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
+:root { --brand: #0a4c6a; --brand-dark: #073a52; --accent: #4a8b38; --red: #c0392b; --bg: #eef3f6; --line: #dfe6ea; --text: #23313a; --muted: #6b7a85; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #0a4c6a 0%, #2e5b70 100%); min-height: 100vh; padding: 20px; }
-.container { max-width: 900px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); overflow: hidden; }
-.header { background: linear-gradient(135deg, #0a4c6a 0%, #1a3a4b 100%); color: white; padding: 30px; text-align: center; }
-.header-logo-wrapper { background: white; display: inline-block; padding: 12px 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); margin-bottom: 15px; }
-.header-logo-wrapper img { max-width: 140px; height: auto; display: block; }
-.header h1 { font-size: 28px; margin-bottom: 8px; }
-.header .subtitle { font-size: 14px; opacity: 0.9; }
-.form-container { padding: 40px; }
-.section { display: none; animation: fadeIn 0.5s; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Segoe UI', -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 24px 16px 90px; line-height: 1.45; }
+[hidden] { display: none !important; }
+.container { max-width: 920px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 6px 30px rgba(10, 76, 106, .12); overflow: hidden; }
+.header { background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%); color: #fff; padding: 26px 32px; display: flex; align-items: center; gap: 24px; }
+.header-logo { background: #fff; padding: 10px 14px; border-radius: 10px; flex-shrink: 0; }
+.header-logo img { width: 120px; height: auto; display: block; }
+.header h1 { font-size: 24px; font-weight: 600; letter-spacing: .2px; }
+.header .subtitle { font-size: 14px; opacity: .85; margin-top: 4px; }
+.mode-badge { display: inline-block; margin-top: 8px; background: #ffd54f; color: #5d4300; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+.stepper { display: flex; list-style: none; padding: 18px 24px 0; gap: 4px; overflow-x: auto; }
+.stepper li { flex: 1; min-width: 92px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); text-align: center; cursor: default; position: relative; }
+.stepper li::after { content: ''; position: absolute; top: 14px; left: calc(50% + 18px); right: calc(-50% + 18px); height: 2px; background: var(--line); }
+.stepper li:last-child::after { display: none; }
+.stepper .dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; z-index: 1; }
+.stepper li.done { color: var(--accent); cursor: pointer; }
+.stepper li.done .dot { background: var(--accent); border-color: var(--accent); color: #fff; }
+.stepper li.done::after { background: var(--accent); }
+.stepper li.active { color: var(--brand); font-weight: 600; }
+.stepper li.active .dot { border-color: var(--brand); background: var(--brand); color: #fff; }
+.progress-bar { height: 4px; background: var(--line); margin: 16px 24px 0; border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--brand), var(--accent)); transition: width .3s; }
+.form-container { padding: 28px 36px 36px; }
+.section { display: none; animation: fadeIn .35s; }
 .section.active { display: block; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-.section-title { color: #0a4c6a; font-size: 24px; margin-bottom: 25px; padding-bottom: 10px; border-bottom: 3px solid #4a8b38; }
-.form-group { margin-bottom: 20px; }
-label { display: block; color: #333; font-weight: 600; margin-bottom: 8px; font-size: 14px; }
-.required::after { content: " *"; color: #e74c3c; }
-input[type="text"], input[type="email"], input[type="tel"], input[type="number"], select, textarea { width: 100%; padding: 12px 15px; border: 2px solid #ddd; border-radius: 8px; font-size: 14px; transition: border-color 0.3s; font-family: inherit; }
-input:focus, select:focus, textarea:focus { outline: none; border-color: #0a4c6a; }
-.checkbox-group, .radio-group { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 8px; }
-.checkbox-item, .radio-item { display: flex; align-items: center; gap: 8px; background: #f8f9fa; padding: 10px 15px; border-radius: 6px; border: 2px solid #e9ecef; cursor: pointer; transition: all 0.3s; }
-.checkbox-item:hover, .radio-item:hover { border-color: #0a4c6a; background: #eef2f7; }
-.checkbox-item input[type="checkbox"], .radio-item input[type="radio"] { width: 18px; height: 18px; cursor: pointer; }
-.sub-section { background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #0a4c6a; }
-.sub-section-title { color: #0a4c6a; font-size: 16px; font-weight: 600; margin-bottom: 15px; }
-.person-group { background: white; padding: 15px; border-radius: 6px; margin-bottom: 10px; border: 1px solid #ddd; }
-.person-title { font-weight: 600; color: #0a4c6a; margin-bottom: 10px; font-size: 14px; }
-.inline-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
-.price-info { background: #fff3cd; border: 1px solid #ffc107; color: #856404; padding: 12px; border-radius: 6px; margin-bottom: 15px; font-size: 14px; }
-.price-display { color: #e74c3c; font-weight: bold; font-size: 16px; margin-left: 15px; }
-.price-display-right { color: #e74c3c; font-weight: bold; font-size: 16px; text-align: right; margin-top: 8px; width: 100%; }
-.price-info-red { color: #e74c3c; font-weight: bold; margin-top: 10px; padding: 10px; background: #ffe6e6; border-radius: 6px; border-left: 4px solid #e74c3c; }
-.select-with-price { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.select-with-price select, .select-with-price input[type="text"] { flex: 1; min-width: 250px; }
-.select-with-price .price-display { margin-left: 15px; white-space: nowrap; }
-.radio-with-price { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.radio-with-price .radio-group { flex: 1; margin-top: 0; }
-.radio-with-price .price-display { margin-left: 15px; white-space: nowrap; }
-.dropdown-with-price { display: flex; flex-direction: column; gap: 5px; }
-.dropdown-with-price select { width: 100%; }
-.dropdown-with-price .price-display-right { text-align: right; }
-.buttons { display: flex; justify-content: space-between; margin-top: 30px; gap: 15px; }
-button { padding: 14px 30px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
-.btn-primary { background: linear-gradient(135deg, #0a4c6a 0%, #2e5b70 100%); color: white; }
-.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(10, 76, 106, 0.4); }
-.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-.btn-secondary { background: #6c757d; color: white; }
-.btn-secondary:hover { background: #5a6268; }
-.btn-add-person { width: 100%; margin-top: 10px; background: #e8f4fd; color: #0a4c6a; border: 2px dashed #0a4c6a; padding: 10px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-.btn-add-person:hover { background: #d0e7f9; }
-.btn-remove-person { float: right; background: #ffe6e6; color: #e74c3c; border: 1px solid #e74c3c; border-radius: 50%; width: 22px; height: 22px; font-size: 12px; cursor: pointer; line-height: 1; }
-.progress-bar { background: #e9ecef; height: 8px; margin-bottom: 30px; border-radius: 4px; overflow: hidden; }
-.progress-fill { background: linear-gradient(90deg, #0a4c6a 0%, #4a8b38 100%); height: 100%; transition: width 0.3s; }
-.success-message { display: none; text-align: center; padding: 60px 40px; }
-.success-message.show { display: block; animation: fadeIn 0.5s; }
-.success-icon { font-size: 80px; color: #28a745; margin-bottom: 20px; }
-.success-message h2 { color: #0a4c6a; margin-bottom: 15px; }
-#loadingOverlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10, 76, 106, 0.98); z-index: 9999; justify-content: center; align-items: center; flex-direction: column; color: white; }
-#loadingOverlay.active { display: flex; animation: fadeIn 0.3s; }
-.loading-spinner { width: 60px; height: 60px; border: 5px solid rgba(255,255,255,0.3); border-top: 5px solid #4a8b38; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 25px; }
-@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-.loading-text { font-size: 22px; font-weight: 600; margin-bottom: 10px; }
-.loading-subtext { font-size: 15px; opacity: 0.9; }
-.loading-error { color: #ff6b6b; font-size: 16px; margin-top: 20px; display: none; text-align: center; max-width: 80%; }
-.recap-section { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 2px solid #e9ecef; }
-.recap-section h3 { color: #0a4c6a; border-bottom: 2px solid #4a8b38; padding-bottom: 10px; margin-bottom: 15px; }
-.recap-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.section-title { color: var(--brand); font-size: 22px; font-weight: 600; margin-bottom: 22px; padding-bottom: 10px; border-bottom: 3px solid var(--accent); }
+.sub-section { background: #f8fafb; padding: 20px 22px; border-radius: 10px; margin-bottom: 18px; border: 1px solid var(--line); border-left: 4px solid var(--brand); }
+.sub-section-title { color: var(--brand); font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+.form-group { margin-bottom: 16px; }
+.form-group:last-child { margin-bottom: 0; }
+.q-label, .form-group label { display: block; font-weight: 600; margin-bottom: 7px; font-size: 14px; }
+.required::after { content: ' *'; color: var(--red); }
+.unit-price { font-weight: 400; color: var(--muted); }
+input[type=text], input[type=email], input[type=tel], input[type=number], select, textarea { width: 100%; padding: 11px 13px; border: 1.5px solid #cfd8de; border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff; color: var(--text); transition: border-color .2s, box-shadow .2s; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(10, 76, 106, .12); }
+.inline-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.inline-fields:last-child { margin-bottom: 0; }
+.inline-fields .form-group { margin-bottom: 0; }
+.choice-group { display: flex; flex-wrap: wrap; gap: 10px; }
+.choice-item { display: flex !important; align-items: center; gap: 8px; background: #fff; padding: 9px 14px; border-radius: 8px; border: 1.5px solid var(--line); cursor: pointer; font-weight: 500 !important; margin: 0 !important; transition: border-color .2s, background .2s; }
+.choice-item:hover { border-color: var(--brand); }
+.choice-item:has(input:checked) { border-color: var(--brand); background: #e9f2f6; }
+.choice-item { max-width: 100%; }
+.choice-item span { overflow-wrap: anywhere; }
+.choice-item input { width: 17px; height: 17px; accent-color: var(--brand); cursor: pointer; }
+.opt-price { color: var(--red); font-weight: 600; font-size: 12.5px; }
+.field-with-price { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.field-with-price > select, .field-with-price > .amount-input { flex: 1; min-width: 220px; }
+.amount-input { display: flex; align-items: center; gap: 8px; }
+.amount-input span { color: var(--muted); white-space: nowrap; font-size: 13px; }
+.price-display { color: var(--red); font-weight: 700; font-size: 15px; white-space: nowrap; }
+.choice-group + .price-display:not(:empty) { display: block; margin-top: 8px; text-align: right; }
+.price-info { background: #fff8e1; border: 1px solid #ffe08a; color: #6d5200; padding: 11px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 13.5px; }
+.info-title { font-weight: 700; color: var(--brand); margin: 14px 0 8px; font-size: 14px; }
+.help { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+.booth-info { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 13.5px; }
+.booth-info.ok { background: #eaf5e6; border-left: 4px solid var(--accent); color: #2c5520; }
+.booth-info.warn { background: #fdecea; border-left: 4px solid var(--red); color: #7b241c; }
+.has-error input, .has-error select, .has-error textarea, .has-error .choice-group { border-color: var(--red) !important; }
+.has-error .choice-group { border: 1.5px solid; border-radius: 8px; padding: 8px; }
+.error-msg { color: var(--red); font-size: 12.5px; margin-top: 6px; font-weight: 600; }
+.person-group { background: #fff; padding: 14px; border-radius: 8px; margin-bottom: 10px; border: 1px solid var(--line); }
+.person-title { font-weight: 600; color: var(--brand); margin-bottom: 10px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+.btn-remove-person { background: #fdecea; color: var(--red); border: 1px solid #f5c6c0; border-radius: 50%; width: 24px; height: 24px; font-size: 12px; cursor: pointer; padding: 0; }
+.btn-add-person { width: 100%; margin-top: 6px; background: #eef5f9; color: var(--brand); border: 2px dashed #9dbccb; padding: 10px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; }
+.btn-add-person:hover { background: #e1eef5; }
+.buttons { display: flex; justify-content: space-between; margin-top: 26px; gap: 12px; flex-wrap: wrap; }
+button { font-family: inherit; }
+.btn-primary, .btn-secondary { padding: 13px 26px; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; }
+.btn-primary { background: var(--brand); color: #fff; margin-left: auto; }
+.btn-primary:hover { background: var(--brand-dark); box-shadow: 0 4px 14px rgba(10, 76, 106, .3); }
+.btn-primary:disabled { opacity: .6; cursor: wait; }
+.btn-secondary { background: #fff; color: var(--brand); border: 1.5px solid #b8cad4; }
+.btn-secondary:hover { background: #f1f6f8; }
+.recap-section { padding: 16px 18px; border-radius: 10px; margin-bottom: 16px; border: 1px solid var(--line); }
+.recap-section h3 { color: var(--brand); font-size: 16px; border-bottom: 2px solid var(--accent); padding-bottom: 8px; margin-bottom: 8px; }
+.recap-block { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); font-weight: 700; margin: 12px 0 2px; }
+.recap-item { display: grid; grid-template-columns: minmax(150px, 34%) 1fr auto; gap: 12px; padding: 7px 8px; border-bottom: 1px solid #f0f3f5; font-size: 14px; border-radius: 4px; }
 .recap-item:last-child { border-bottom: none; }
-.recap-label { color: #555; }
-.recap-value { font-weight: 600; color: #0a4c6a; }
-.recap-total { background: linear-gradient(135deg, #0a4c6a 0%, #1a3a4b 100%); color: white; padding: 20px; border-radius: 8px; margin-top: 20px; display: flex; justify-content: space-between; align-items: center; font-size: 20px; }
-.recap-total-label { font-weight: 600; }
-.recap-total-value { font-size: 28px; font-weight: bold; }
-#bonDeCommande { position: absolute; left: -9999px; top: 0; width: 750px; background: white; padding: 20px 25px; font-family: 'Segoe UI', Arial, sans-serif; color: #333; font-size: 11px; line-height: 1.2; }
-#bonDeCommande .bc-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #0a4c6a; padding-bottom: 8px; margin-bottom: 10px; }
-#bonDeCommande .bc-header-logo { width: 100px; height: auto; }
-#bonDeCommande .bc-header-title { text-align: right; }
-#bonDeCommande .bc-header h1 { color: #0a4c6a; font-size: 20px; margin-bottom: 3px; }
-#bonDeCommande .bc-header p { color: #666; font-size: 10px; margin: 2px 0; }
-#bonDeCommande .bc-section { margin-bottom: 8px; border: 1px solid #ddd; border-radius: 4px; padding: 6px 10px; page-break-inside: avoid; }
-#bonDeCommande .bc-section h3 { color: #0a4c6a; border-bottom: 1px solid #4a8b38; padding-bottom: 3px; margin-bottom: 4px; font-size: 13px; }
-#bonDeCommande .bc-two-columns { display: flex; gap: 15px; }
-#bonDeCommande .bc-col { flex: 1; min-width: 0; }
-#bonDeCommande .bc-col + .bc-col { border-left: 1px solid #e0e0e0; padding-left: 15px; }
-#bonDeCommande .bc-col h4 { color: #0a4c6a; font-size: 13px; margin: 0 0 4px 0; padding-bottom: 3px; border-bottom: 1px solid #4a8b38; font-weight: 600; }
-#bonDeCommande .bc-item { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px dotted #eee; font-size: 10px; }
-#bonDeCommande .bc-item:last-child { border-bottom: none; }
-#bonDeCommande .bc-item .bc-label { color: #555; }
-#bonDeCommande .bc-item .bc-value { font-weight: 600; color: #0a4c6a; }
-#bonDeCommande .bc-item .bc-price { color: #e74c3c; font-weight: bold; }
-#bonDeCommande .bc-total { background: #0a4c6a; color: white; padding: 8px 12px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; margin-top: 10px; }
-#bonDeCommande .bc-total-value { font-size: 16px; font-weight: bold; }
-#bonDeCommande .bc-cachet { margin-top: 15px; border: 1.5px dashed #999; padding: 12px; text-align: center; color: #666; font-size: 10px; min-height: 50px; }
-#bonDeCommande .bc-footer { margin-top: 10px; text-align: center; color: #999; font-size: 8px; border-top: 1px solid #eee; padding-top: 6px; }
-@media (max-width: 768px) {
-  .form-container { padding: 20px; }
-  .inline-fields { grid-template-columns: 1fr; }
-  .checkbox-group, .radio-group { flex-direction: column; }
-  .select-with-price { flex-direction: column; align-items: flex-start; }
-  .select-with-price .price-display { margin-left: 0; margin-top: 5px; }
-  .radio-with-price { flex-direction: column; align-items: flex-start; }
-  .radio-with-price .price-display { margin-left: 0; margin-top: 5px; }
+.recap-label { color: var(--muted); }
+.recap-value { font-weight: 600; word-break: break-word; white-space: pre-line; }
+.recap-amount { color: var(--red); font-weight: 700; white-space: nowrap; }
+.recap-item.changed { background: #fff3b0; box-shadow: inset 4px 0 0 #f5c400; }
+.recap-before { display: block; font-weight: 400; font-size: 12.5px; color: #7a6a1f; text-decoration: line-through; margin-top: 2px; }
+.edit-banner { background: #fff8d6; border: 1px solid #f5d76e; color: #5d4a00; padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+.recap-total { background: linear-gradient(135deg, var(--brand), var(--brand-dark)); color: #fff; padding: 18px 22px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 600; gap: 10px; flex-wrap: wrap; }
+.recap-total span:last-child { font-size: 26px; font-weight: 700; }
+.recap-delta { text-align: right; margin-top: 8px; font-weight: 600; color: #7a5b00; }
+.live-total { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(7, 58, 82, .97); color: #fff; padding: 12px 20px; display: flex; justify-content: center; gap: 12px; align-items: baseline; font-size: 15px; z-index: 50; box-shadow: 0 -4px 16px rgba(0, 0, 0, .15); }
+.live-total strong { font-size: 19px; }
+.success-message { text-align: center; padding: 56px 36px; }
+.success-icon { width: 84px; height: 84px; margin: 0 auto 20px; border-radius: 50%; background: #eaf5e6; color: var(--accent); font-size: 46px; display: flex; align-items: center; justify-content: center; }
+.success-message h2 { color: var(--brand); margin-bottom: 12px; }
+.success-message p { color: var(--muted); max-width: 560px; margin: 8px auto 0; }
+.site-footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 16px; border-top: 1px solid var(--line); }
+.site-footer a { color: var(--brand); }
+#loadingOverlay { display: none; position: fixed; inset: 0; background: rgba(7, 58, 82, .97); z-index: 9999; justify-content: center; align-items: center; flex-direction: column; color: #fff; text-align: center; padding: 20px; }
+#loadingOverlay.active { display: flex; }
+.loading-spinner { width: 56px; height: 56px; border: 5px solid rgba(255, 255, 255, .25); border-top-color: #8fd16f; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 22px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 21px; font-weight: 600; margin-bottom: 8px; }
+.loading-error { color: #ffb3a7; margin-top: 18px; max-width: 520px; }
+.toast { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%) translateY(20px); background: #2d3a42; color: #fff; padding: 11px 18px; border-radius: 8px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 200; max-width: 90%; }
+.toast.show { opacity: 1; transform: translateX(-50%); }
+noscript div { padding: 30px; text-align: center; }
+@media (max-width: 680px) {
+  body { padding: 0 0 80px; }
+  .container { border-radius: 0; }
+  .header { flex-direction: column; text-align: center; padding: 22px; gap: 14px; }
+  .header h1 { font-size: 20px; }
+  .form-container { padding: 20px 16px 28px; }
+  .stepper .name { display: none; }
+  .stepper li { min-width: 40px; }
+  .sub-section { padding: 16px 14px; }
+  .choice-group { flex-direction: column; }
+  .recap-item { grid-template-columns: 1fr auto; }
+  .recap-item .recap-label { grid-column: 1 / -1; }
+  .btn-primary, .btn-secondary { width: 100%; }
 }
+@media print { body { background: #fff; padding: 0; } .live-total, .stepper, .progress-bar, .buttons { display: none !important; } .container { box-shadow: none; } }
 </style>
 </head>
 <body>
-<div id="loadingOverlay">
+<div id="loadingOverlay" role="status" aria-live="polite">
   <div class="loading-spinner"></div>
-  <div class="loading-text">Chargement de votre formulaire...</div>
-  <div class="loading-subtext">Veuillez patienter quelques instants</div>
-  <div class="loading-error" id="loadingError"></div>
+  <div class="loading-text">Chargement de votre inscription...</div>
+  <div>Veuillez patienter quelques instants</div>
+  <div class="loading-error" id="loadingError" hidden></div>
 </div>
-<div id="bonDeCommande"></div>
+
 <div class="container">
-  <div class="header">
-    <div class="header-logo-wrapper"><img id="aambLogo" src="logo-aamb.png" alt="Logo AAMB"></div>
-    <h1>AAMB - JTB 2026 - Besançon v0.93</h1>
-    <p class="subtitle">Formulaire d'Inscription Partenaire/Exposant</p>
-  </div>
+  <header class="header">
+    <div class="header-logo"><img src="logo-aamb.png" alt="Logo AAMB"></div>
+    <div>
+      <h1 id="evtTitle">AAMB</h1>
+      <p class="subtitle" id="evtSubtitle">Formulaire d'Inscription Partenaire/Exposant</p>
+      <span class="mode-badge" id="modeBadge" hidden>✏️ Modification de votre inscription</span>
+    </div>
+  </header>
+
+  <ol class="stepper" id="stepper" aria-label="Étapes du formulaire"></ol>
+  <div class="progress-bar"><div class="progress-fill" id="progressBar" style="width:0"></div></div>
+
   <div class="form-container">
-    <div class="progress-bar"><div class="progress-fill" id="progressBar" style="width: 16.66%"></div></div>
-    <form id="partnerForm">
-      <!-- SECTION 1 -->
-      <div class="section active" id="section1">
-        <h2 class="section-title">📋 Informations Générales</h2>
-        <div class="sub-section">
-          <div class="sub-section-title">Identité de la Société</div>
-          <div class="form-group"><label class="required">Nom de la société</label><input type="text" name="companyName" required></div>
-          <div class="form-group">
-            <label class="required">Qualité</label>
-            <div class="checkbox-group">
-              <label class="checkbox-item"><input type="checkbox" name="quality_autre" value="Oui"><span>Autre</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="quality_distributeur" value="Oui"><span>Distributeur</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="quality_fabricant" value="Oui"><span>Fabricant/Constructeur</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="quality_maintenance" value="Oui"><span>Maintenance & Contrôle</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="quality_service" value="Oui"><span>Service</span></label>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="required">Secteurs d'activités</label>
-            <div class="checkbox-group">
-              <label class="checkbox-item"><input type="checkbox" name="sector_accessoires" value="Oui"><span>Accessoires/Câbles/Consommables/Etiquetage</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_appareils" value="Oui"><span>Appareils de mesures</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_batterie" value="Oui"><span>Batterie</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_bras" value="Oui"><span>Bras/Table opératoire/Scialytique</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_desinfection" value="Oui"><span>Désinfection/Stérilisation</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_endoscopie" value="Oui"><span>Endoscopie</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_exploration" value="Oui"><span>Exploration fonctionnelle</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_humanitaire" value="Oui"><span>Humanitaire</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_imagerie" value="Oui"><span>Imagerie Médicale</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_instrumentation" value="Oui"><span>Instrumentation de chirurgie</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_laboratoire" value="Oui"><span>Laboratoire</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_maintenances" value="Oui"><span>Maintenances</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_metrologie" value="Oui"><span>Métrologie</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_monitorage" value="Oui"><span>Monitorage</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_odontologie" value="Oui"><span>Odontologie</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_optique" value="Oui"><span>Optique/lampes</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_perfusion" value="Oui"><span>Perfusion</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_rechauffement" value="Oui"><span>Réchauffement patient</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_ventilation" value="Oui"><span>Ventilation</span></label>
-              <label class="checkbox-item"><input type="checkbox" name="sector_autres" value="Oui"><span>Autres</span></label>
-            </div>
-          </div>
-        </div>
-        <div class="sub-section">
-          <div class="sub-section-title">Responsable Décisionnel</div>
-          <div class="inline-fields">
-            <div class="form-group"><label class="required">NOM et Prénom</label><input type="text" name="decisionMakerName" required></div>
-            <div class="form-group"><label class="required">Téléphone</label><input type="tel" name="decisionMakerPhone" required></div>
-            <div class="form-group"><label class="required">Adresse email</label><input type="email" name="decisionMakerEmail" required></div>
-          </div>
-        </div>
-        <div class="sub-section">
-          <div class="sub-section-title">Facturation</div>
-          <div class="form-group"><label class="required">Adresse postale de facturation</label><textarea name="billingAddress" rows="3" required></textarea></div>
-          <div class="sub-section-title" style="margin-top: 20px;">Référent facturation</div>
-          <div class="inline-fields">
-            <div class="form-group"><label class="required">NOM et Prénom</label><input type="text" name="billingContactName" required></div>
-            <div class="form-group"><label class="required">Téléphone</label><input type="tel" name="billingContactPhone" required></div>
-            <div class="form-group"><label class="required">Adresse email</label><input type="email" name="billingContactEmail" required></div>
-          </div>
-        </div>
-        <div class="sub-section">
-          <div class="sub-section-title">Personnes représentant votre société durant les journées</div>
-          <div id="representativesContainer"></div>
-          <button type="button" class="btn-add-person" onclick="addPerson()">+ Ajouter une personne</button>
-        </div>
-        <div class="buttons">
-          <button type="button" class="btn-primary" onclick="nextSection(1)">Continuer vers les Emplacements →</button>
-        </div>
-      </div>
-
-      <!-- SECTION 2 -->
-      <div class="section" id="section2">
-        <h2 class="section-title">📍 Emplacements et Logistique</h2>
-        <div class="sub-section">
-          <div class="sub-section-title">Emplacements</div>
-          <div class="price-info">1 emplacement 3x2 m incluant 2 repas mercredi midi et 2 repas jeudi midi ainsi qu'1 soirée de gala.<br>2 emplacements 6x2 m incluant 4 repas mercredi midi et 4 repas jeudi midi ainsi que 2 soirées de gala.</div>
-          <div class="form-group">
-            <label class="required">Nombre d'emplacements contigus</label>
-            <div class="select-with-price">
-              <select name="boothSpaces" id="boothSpaces" required onchange="updateBoothInfo()">
-                <option value="">Sélectionnez...</option>
-                <option value="0">0</option>
-                <option value="1 emplacement 3x2m">1 emplacement 3x2m</option>
-                <option value="2 emplacements 3x2m soit 6x2m">2 emplacements 3x2m soit 6x2m</option>
-              </select>
-              <span class="price-display" id="boothPrice"></span>
-            </div>
-            <div id="boothInfo" class="price-info-red" style="display: none;"></div>
-          </div>
-        </div>
-        <div class="sub-section">
-          <div class="sub-section-title">Logistique, arrivée/enregistrement, montage/démontage</div>
-          <div class="form-group">
-            <label class="required">Envisagez-vous d'effectuer une livraison de matériel en amont du congrès ?</label>
-            <div class="radio-group">
-              <label class="radio-item"><input type="radio" name="delivery" value="Oui" required><span>Oui</span></label>
-              <label class="radio-item"><input type="radio" name="delivery" value="Non" required><span>Non</span></label>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="required">A quelle heure envisagez-vous d'effectuer le montage du stand ?</label>
-            <select name="setupTime" required>
-              <option value="">Sélectionnez...</option>
-              <option value="Non concerné">Non concerné</option>
-              <option value="Le mardi 17 novembre 2026 à partir de 15h00">Le mardi 17 novembre 2026 à partir de 15h00</option>
-              <option value="Le mercredi 18 novembre 2026, devant être terminé pour 10h00">Le mercredi 18 novembre 2026, devant être terminé pour 10h00</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="required">Combien de badges ?</label>
-            <select name="badges" id="badges" required><option value="">Sélectionnez...</option></select>
-          </div>
-        </div>
-        <div class="buttons">
-          <button type="button" class="btn-secondary" onclick="previousSection(2)">← Retour aux informations générales</button>
-          <button type="button" class="btn-primary" onclick="nextSection(2)">Continuer vers la Participation Financière →</button>
-        </div>
-      </div>
-
-      <!-- SECTION 3 -->
-      <div class="section" id="section3">
-        <h2 class="section-title">💰 Participations Financières</h2>
-        <div class="sub-section">
-          <div class="sub-section-title">Cocktail de Bienvenue</div>
-          <div class="form-group">
-            <label class="required">Souhaitez-vous être associé au financement du cocktail de bienvenue ?</label>
-            <div class="radio-group">
-              <label class="radio-item"><input type="radio" name="cocktailParticipation" value="Oui" required onchange="updateFinancialDisplay()"><span>Oui</span></label>
-              <label class="radio-item"><input type="radio" name="cocktailParticipation" value="Non" required onchange="updateFinancialDisplay()"><span>Non</span></label>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Quel montant ?</label>
-            <div class="select-with-price">
-              <input type="text" name="cocktailAmount" id="cocktailAmount" placeholder="Montant" oninput="updateFinancialDisplay()">
-              <span class="price-display" id="cocktailPrice"></span>
-            </div>
-          </div>
-        </div>
-        <div class="sub-section">
-          <div class="sub-section-title">Pauses</div>
-          <div class="form-group">
-            <label class="required">Souhaitez-vous être associé au financement d'une pause ?</label>
-            <div class="radio-group">
-              <label class="radio-item"><input type="radio" name="pauseParticipation" value="Oui" required onchange="updateFinancialDisplay()"><span>Oui</span></label>
-              <label class="radio-item"><input type="radio" name="pauseParticipation" value="Non" required onchange="updateFinancialDisplay()"><span>Non</span></label>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Quel montant ?</label>
-            <div class="select-with-price">
-              <input type="text" name="pauseAmount" id="pauseAmount" placeholder="Montant" oninput="updateFinancialDisplay()">
-              <span class="price-display" id="pausePrice"></span>
-            </div>
-          </div>
-        </div>
-        <div class="sub-section">
-          <div class="sub-section-title">Soirée Terroir du Mercredi 18 novembre 2026</div>
-          <div class="form-group">
-            <label class="required">Souhaitez-vous être associé au financement de la soirée terroir ?</label>
-            <div class="radio-group">
-              <label class="radio-item"><input type="radio" name="terroirParticipation" value="Oui" required onchange="updateFinancialDisplay()"><span>Oui</span></label>
-              <label class="radio-item"><input type="radio" name="terroirParticipation" value="Non" required onchange="updateFinancialDisplay()"><span>Non</span></label>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Quel montant ?</label>
-            <div class="select-with-price">
-              <input type="text" name="terroirAmount" id="terroirAmount" placeholder="Montant" oninput="updateFinancialDisplay()">
-              <span class="price-display" id="terroirPrice"></span>
-            </div>
-          </div>
-        </div>
-        <div class="sub-section">
-          <div class="sub-section-title">Soirée de Gala du Jeudi 19 novembre 2026</div>
-          <div class="form-group">
-            <label class="required">Souhaitez-vous être associé au financement de la soirée de gala ?</label>
-            <div class="radio-group">
-              <label class="radio-item"><input type="radio" name="galaParticipation" value="Oui" required onchange="updateFinancialDisplay()"><span>Oui</span></label>
-              <label class="radio-item"><input type="radio" name="galaParticipation" value="Non" required onchange="updateFinancialDisplay()"><span>Non</span></label>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Quel montant ?</label>
-            <div class="select-with-price">
-              <input type="text" name="galaAmount" id="galaAmount" placeholder="Montant" oninput="updateFinancialDisplay()">
-              <span class="price-display" id="galaPrice"></span>
-            </div>
-          </div>
-        </div>
-        <div class="sub-section">
-          <div class="sub-section-title">Frais Étudiants</div>
-          <div class="form-group">
-            <label class="required">Souhaitez-vous contribuer au financement des frais étudiants ?</label>
-            <div class="radio-group">
-              <label class="radio-item"><input type="radio" name="studentFeesParticipation" value="Oui" required onchange="updateFinancialDisplay()"><span>Oui</span></label>
-              <label class="radio-item"><input type="radio" name="studentFeesParticipation" value="Non" required onchange="updateFinancialDisplay()"><span>Non</span></label>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Quel montant ?</label>
-            <div class="select-with-price">
-              <input type="text" name="studentFeesAmount" id="studentFeesAmount" placeholder="Montant" oninput="updateFinancialDisplay()">
-              <span class="price-display" id="studentFeesPrice"></span>
-            </div>
-          </div>
-        </div>
-        <div class="sub-section">
-          <div class="sub-section-title">Lot pour la Soirée de Gala</div>
-          <div class="form-group">
-            <label class="required">Souhaitez-vous fournir un lot récompensant les stagiaires les plus assidus ?</label>
-            <div class="radio-group">
-              <label class="radio-item"><input type="radio" name="providePrize" value="Oui" required><span>Oui</span></label>
-              <label class="radio-item"><input type="radio" name="providePrize" value="Non" required><span>Non</span></label>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Valeur approximative du lot fourni</label>
-            <div class="select-with-price"><input type="text" name="prizeValue" placeholder="Montant"><span>€</span></div>
-          </div>
-          <div class="form-group">
-            <label class="required">Souhaitez-vous une participation financière à un lot ?</label>
-            <div class="radio-group">
-              <label class="radio-item"><input type="radio" name="prizeParticipation" value="Oui" required onchange="updateFinancialDisplay()"><span>Oui</span></label>
-              <label class="radio-item"><input type="radio" name="prizeParticipation" value="Non" required onchange="updateFinancialDisplay()"><span>Non</span></label>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Si oui, quel montant ?</label>
-            <div class="select-with-price">
-              <input type="text" name="prizeParticipationAmount" id="prizeParticipationAmount" placeholder="Montant" oninput="updateFinancialDisplay()">
-              <span class="price-display" id="prizeParticipationPrice"></span>
-            </div>
-          </div>
-        </div>
-        <div class="buttons">
-          <button type="button" class="btn-secondary" onclick="previousSection(3)">← Retour aux emplacements</button>
-          <button type="button" class="btn-primary" onclick="nextSection(3)">Continuer vers les Repas →</button>
-        </div>
-      </div>
-
-      <!-- SECTION 4 -->
-      <div class="section" id="section4">
-        <h2 class="section-title">🍽️ Repas de midi et Soirées Dînatoires</h2>
-        <div class="sub-section">
-          <div class="sub-section-title">Repas de Midi</div>
-          <div class="price-info">Tarif : 36,00 € TTC par repas supplémentaire</div>
-          <div id="mealsIncludedInfo" class="price-info-red" style="display: none;"></div>
-          <div class="form-group">
-            <label>Repas inclus utilisés - mercredi midi</label>
-            <select name="wedIncludedMeals" id="wedIncludedMeals"><option value="0">0</option></select>
-          </div>
-          <div class="form-group">
-            <label>Repas inclus utilisés - jeudi midi</label>
-            <select name="thuIncludedMeals" id="thuIncludedMeals"><option value="0">0</option></select>
-          </div>
-          <div class="form-group">
-            <label>Repas supplémentaires payants - mercredi midi</label>
-            <div class="dropdown-with-price">
-              <select name="lunchWednesday" id="lunchWednesday" onchange="updateMealsTotal()">
-                <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Repas supplémentaires payants - jeudi midi</label>
-            <div class="dropdown-with-price">
-              <select name="lunchThursday" id="lunchThursday" onchange="updateMealsTotal()">
-                <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
-              </select>
-              <div class="price-display-right" id="mealsTotalPrice"></div>
-            </div>
-          </div>
-        </div>
-        <div class="sub-section">
-          <div class="sub-section-title">Soirée du Terroir du mercredi 18 novembre 2026</div>
-          <div class="price-info">Tarif : 33,00 € TTC par soirée</div>
-          <div class="form-group">
-            <label>Nombre de repas souhaité pour la soirée terroir</label>
-            <div class="dropdown-with-price">
-              <select name="terroirDinner" id="terroirDinner" onchange="updateTerroirTotal()">
-                <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
-              </select>
-              <div class="price-display-right" id="terroirDinnerPrice"></div>
-            </div>
-          </div>
-        </div>
-        <div class="sub-section">
-          <div class="sub-section-title">Soirée de Gala du jeudi 19 novembre 2026</div>
-          <div class="price-info">Tarif : 65,00 € TTC par soirée supplémentaire</div>
-          <div class="form-group">
-            <label>Nombre d'entrées gratuites utilisées</label>
-            <select name="galaFreeEntries" id="galaFreeEntries" onchange="updateGalaInfo()">
-              <option value="0">0</option><option value="1">1</option><option value="2">2</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Nombre d'entrées supplémentaires (65,00 € TTC par personne)</label>
-            <div class="dropdown-with-price">
-              <select name="galaExtraEntries" id="galaExtraEntries" onchange="updateGalaTotal()">
-                <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
-              </select>
-              <div class="price-display-right" id="galaExtraPrice"></div>
-            </div>
-          </div>
-        </div>
-        <div class="sub-section">
-          <div class="sub-section-title">Régimes Spécifiques</div>
-          <p style="color: #666; font-size: 13px; margin-bottom: 15px;">Indiquez le nombre de repas spécifiques pour chaque repas/soirée :</p>
-          <div class="form-group">
-            <label><strong>Mercredi 18 novembre 2026 - midi</strong></label>
-            <div class="inline-fields">
-              <div class="form-group"><label>Sans porc</label><input type="number" name="wedNoPork" min="0" value="0"></div>
-              <div class="form-group"><label>Sans viande</label><input type="number" name="wedNoMeat" min="0" value="0"></div>
-              <div class="form-group"><label>Sans gluten</label><input type="number" name="wedNoGluten" min="0" value="0"></div>
-            </div>
-          </div>
-          <div class="form-group">
-            <label><strong>Jeudi 19 novembre 2026 - midi</strong></label>
-            <div class="inline-fields">
-              <div class="form-group"><label>Sans porc</label><input type="number" name="thuNoPork" min="0" value="0"></div>
-              <div class="form-group"><label>Sans viande</label><input type="number" name="thuNoMeat" min="0" value="0"></div>
-              <div class="form-group"><label>Sans gluten</label><input type="number" name="thuNoGluten" min="0" value="0"></div>
-            </div>
-          </div>
-          <div class="form-group">
-            <label><strong>Soirée Terroir - mercredi 18 novembre 2026</strong></label>
-            <div class="inline-fields">
-              <div class="form-group"><label>Sans porc</label><input type="number" name="terroirNoPork" min="0" value="0"></div>
-              <div class="form-group"><label>Sans viande</label><input type="number" name="terroirNoMeat" min="0" value="0"></div>
-              <div class="form-group"><label>Sans gluten</label><input type="number" name="terroirNoGluten" min="0" value="0"></div>
-            </div>
-          </div>
-          <div class="form-group">
-            <label><strong>Soirée de Gala - jeudi 19 novembre 2026</strong></label>
-            <div class="inline-fields">
-              <div class="form-group"><label>Sans porc</label><input type="number" name="galaNoPork" min="0" value="0"></div>
-              <div class="form-group"><label>Sans viande</label><input type="number" name="galaNoMeat" min="0" value="0"></div>
-              <div class="form-group"><label>Sans gluten</label><input type="number" name="galaNoGluten" min="0" value="0"></div>
-            </div>
-          </div>
-        </div>
-        <div class="buttons">
-          <button type="button" class="btn-secondary" onclick="previousSection(4)">← Retour à la participation financière</button>
-          <button type="button" class="btn-primary" onclick="nextSection(4)">Continuer vers les Documents →</button>
-        </div>
-      </div>
-
-      <!-- SECTION 5 -->
-      <div class="section" id="section5">
-        <h2 class="section-title">📄 Documents, Fournitures et Services</h2>
-        <div class="sub-section">
-          <div class="sub-section-title">Documents Publicitaires</div>
-          <div class="price-info">Montant de la prestation : 250,00 € TTC si vous avez un stand sinon 500,00 € TTC si vous n'avez pas de stand</div>
-          <div class="form-group">
-            <label class="required">Êtes-vous intéressé par l'insertion de documents publicitaires dans les sacoches ?</label>
-            <div class="radio-with-price">
-              <div class="radio-group">
-                <label class="radio-item"><input type="radio" name="adDocuments" value="Oui" required onchange="updateAdPrice()"><span>Oui</span></label>
-                <label class="radio-item"><input type="radio" name="adDocuments" value="Non" required onchange="updateAdPrice()"><span>Non</span></label>
-              </div>
-              <span class="price-display" id="adPrice"></span>
-            </div>
-          </div>
-        </div>
-        <div class="sub-section">
-          <div class="sub-section-title">Fournitures</div>
-          <div class="form-group">
-            <label class="required">Pouvez-vous nous fournir 200 sacoches ?</label>
-            <div class="radio-group">
-              <label class="radio-item"><input type="radio" name="provideBags" value="Oui" required><span>Oui</span></label>
-              <label class="radio-item"><input type="radio" name="provideBags" value="Non" required><span>Non</span></label>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="required">Pouvez-vous nous fournir 200 blocs-notes ?</label>
-            <div class="radio-group">
-              <label class="radio-item"><input type="radio" name="provideNotepads" value="Oui" required><span>Oui</span></label>
-              <label class="radio-item"><input type="radio" name="provideNotepads" value="Non" required><span>Non</span></label>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="required">Pouvez-vous nous fournir 200 stylos ?</label>
-            <div class="radio-group">
-              <label class="radio-item"><input type="radio" name="providePens" value="Oui" required><span>Oui</span></label>
-              <label class="radio-item"><input type="radio" name="providePens" value="Non" required><span>Non</span></label>
-            </div>
-          </div>
-        </div>
-        <div class="sub-section">
-          <div class="sub-section-title">Contrôle des Connaissances</div>
-          <div class="form-group">
-            <label class="required">Pouvez-vous nous fournir 5 questions et réponses servant à la réalisation de questionnaires de contrôle de connaissances ?</label>
-            <div class="radio-group">
-              <label class="radio-item"><input type="radio" name="knowledgeQuestions" value="Oui" required><span>Oui</span></label>
-              <label class="radio-item"><input type="radio" name="knowledgeQuestions" value="Non" required><span>Non</span></label>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="required">Réaliserez-vous un jeu sur votre stand ?</label>
-            <div class="radio-group">
-              <label class="radio-item"><input type="radio" name="standGame" value="Oui" required><span>Oui</span></label>
-              <label class="radio-item"><input type="radio" name="standGame" value="Non" required><span>Non</span></label>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Si oui, la remise du lot se fera-t-elle à la pause du jeudi après-midi ou lors de la soirée de gala ?</label>
-            <select name="prizeDistribution">
-              <option value="">Sélectionnez...</option>
-              <option value="Pause du jeudi après-midi">Pause du jeudi après-midi</option>
-              <option value="Soirée de gala">Soirée de gala</option>
-            </select>
-          </div>
-        </div>
-        <div class="sub-section">
-          <div class="sub-section-title">Atelier</div>
-          <div class="form-group">
-            <label class="required">Seriez-vous intéressé pour animer un atelier durant les journées ? (15 personnes max)</label>
-            <div class="radio-group">
-              <label class="radio-item"><input type="radio" name="workshopInterest" value="Oui" required><span>Oui</span></label>
-              <label class="radio-item"><input type="radio" name="workshopInterest" value="Non" required><span>Non</span></label>
-            </div>
-          </div>
-          <div class="form-group"><label>Thème abordé</label><input type="text" name="workshopTheme" placeholder="Thème de l'atelier"></div>
-        </div>
-        <div class="buttons">
-          <button type="button" class="btn-secondary" onclick="previousSection(5)">← Retour aux repas</button>
-          <button type="button" class="btn-primary" onclick="nextSection(5)">Continuer vers le Récapitulatif →</button>
-        </div>
-      </div>
-
-      <!-- SECTION 6 -->
-      <div class="section" id="section6">
-        <h2 class="section-title">📊 Récapitulatif de votre inscription</h2>
-        <div style="text-align: center; margin-bottom: 25px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
-          <img src="logo-aamb.png" alt="Logo AAMB" style="max-width: 120px; height: auto;">
-        </div>
-        <div class="recap-section">
-          <h3>📍 Emplacement</h3>
-          <div class="recap-item"><span class="recap-label">Nombre d'emplacements :</span><span class="recap-value" id="recapBooth">-</span></div>
-          <div class="recap-item"><span class="recap-label">Coût emplacement :</span><span class="recap-value" id="recapBoothPrice" style="color: #e74c3c; font-weight: bold;">0,00 € TTC</span></div>
-        </div>
-        <div class="recap-section">
-          <h3>💰 Participations Financières</h3>
-          <div class="recap-item"><span class="recap-label">Cocktail de bienvenue :</span><span class="recap-value" id="recapCocktail" style="color: #e74c3c; font-weight: bold;">0,00 € TTC</span></div>
-          <div class="recap-item"><span class="recap-label">Pause :</span><span class="recap-value" id="recapPause" style="color: #e74c3c; font-weight: bold;">0,00 € TTC</span></div>
-          <div class="recap-item"><span class="recap-label">Soirée Terroir :</span><span class="recap-value" id="recapTerroir" style="color: #e74c3c; font-weight: bold;">0,00 € TTC</span></div>
-          <div class="recap-item"><span class="recap-label">Soirée de Gala :</span><span class="recap-value" id="recapGala" style="color: #e74c3c; font-weight: bold;">0,00 € TTC</span></div>
-          <div class="recap-item"><span class="recap-label">Frais étudiants :</span><span class="recap-value" id="recapStudentFees" style="color: #e74c3c; font-weight: bold;">0,00 € TTC</span></div>
-          <div class="recap-item"><span class="recap-label">Lot fourni (valeur) :</span><span class="recap-value" id="recapPrizeProvided" style="color: #e74c3c; font-weight: bold;">0,00 € TTC</span></div>
-          <div class="recap-item"><span class="recap-label">Participation financière lot :</span><span class="recap-value" id="recapPrizeParticipation" style="color: #e74c3c; font-weight: bold;">0,00 € TTC</span></div>
-        </div>
-        <div class="recap-section">
-          <h3>🍽️ Repas et Soirées</h3>
-          <div class="recap-item"><span class="recap-label">Repas mercredi midi et jeudi midi :</span><span class="recap-value" id="recapLunchWed">-</span></div>
-          <div class="recap-item"><span class="recap-label">Coût repas supplémentaires :</span><span class="recap-value" id="recapMealsPrice" style="color: #e74c3c; font-weight: bold;">0,00 € TTC</span></div>
-          <div class="recap-item"><span class="recap-label">Soirée Terroir (repas) :</span><span class="recap-value" id="recapTerroirDinner">-</span></div>
-          <div class="recap-item"><span class="recap-label">Coût soirée Terroir :</span><span class="recap-value" id="recapTerroirDinnerPrice" style="color: #e74c3c; font-weight: bold;">0,00 € TTC</span></div>
-          <div class="recap-item"><span class="recap-label">Entrées gala :</span><span class="recap-value" id="recapGalaFree">-</span></div>
-          <div class="recap-item"><span class="recap-label">Coût entrées gala suppl. :</span><span class="recap-value" id="recapGalaExtraPrice" style="color: #e74c3c; font-weight: bold;">0,00 € TTC</span></div>
-          <div class="recap-item"><span class="recap-label">Repas sans porc :</span><span class="recap-value" id="recapRegimePork">-</span></div>
-          <div class="recap-item"><span class="recap-label">Repas sans viande :</span><span class="recap-value" id="recapRegimeMeat">-</span></div>
-          <div class="recap-item"><span class="recap-label">Repas sans gluten :</span><span class="recap-value" id="recapRegimeGluten">-</span></div>
-        </div>
-        <div class="recap-section">
-          <h3>📄 Documents & Services</h3>
-          <div class="recap-item"><span class="recap-label">Documents publicitaires :</span><span class="recap-value" id="recapAd">-</span></div>
-          <div class="recap-item"><span class="recap-label">Coût documents publicitaires :</span><span class="recap-value" id="recapAdPrice" style="color: #e74c3c; font-weight: bold;">0,00 € TTC</span></div>
-          <div class="recap-item"><span class="recap-label">Fournitures :</span><span class="recap-value" id="recapFournitures">-</span></div>
-          <div class="recap-item"><span class="recap-label">5 questions QCM :</span><span class="recap-value" id="recapKnowledgeQuestions">-</span></div>
-          <div class="recap-item"><span class="recap-label">Jeu sur le stand :</span><span class="recap-value" id="recapStandGame">-</span></div>
-          <div class="recap-item"><span class="recap-label">Remise du lot :</span><span class="recap-value" id="recapPrizeDistribution">-</span></div>
-        </div>
-        <div class="recap-section">
-          <h3>🎓 Atelier</h3>
-          <div class="recap-item"><span class="recap-label">Intéressé :</span><span class="recap-value" id="recapWorkshop">-</span></div>
-          <div class="recap-item"><span class="recap-label">Thème :</span><span class="recap-value" id="recapWorkshopTheme">-</span></div>
-        </div>
-        <div class="recap-total">
-          <span class="recap-total-label">💶 MONTANT TOTAL TTC :</span>
-          <span class="recap-total-value" id="recapTotal">0,00 € TTC</span>
-        </div>
-        <div class="buttons">
-          <button type="button" class="btn-secondary" onclick="previousSection(6)">← Retour pour modifier</button>
-          <button type="button" class="btn-primary" onclick="submitForm()">✓ Valider et envoyer</button>
-        </div>
-      </div>
-
-      <div class="success-message" id="successMessage">
+    <noscript><div>Ce formulaire nécessite JavaScript. Merci de l'activer ou d'écrire à l'association.</div></noscript>
+    <form id="partnerForm" novalidate onsubmit="return false">
+      <div id="steps"></div>
+      <div class="success-message" id="successMessage" hidden>
         <div class="success-icon">✓</div>
         <h2>Merci pour votre participation !</h2>
-        <p>Les informations de votre société ont été pré-enregistrées avec succès.</p>
-        <p style="margin-top: 15px; color: #666; font-size: 14px;">Si vous devez apporter des corrections, utilisez le lien « ✏️ Modifier mon formulaire » reçu par email.</p>
+        <p class="detail"></p>
+        <p>Pour apporter une correction plus tard, utilisez le bouton « Modifier mon formulaire » reçu par email.</p>
       </div>
     </form>
   </div>
+  <footer class="site-footer"><span id="footerContact"></span></footer>
 </div>
 
-<script>
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxrBpkvroCmgWB-bK0Kt6ZEeNgTUjVcVZMyH8OtTCDsrXIw8PJhrfCgoZWkMoJZ7aM/exec';
-const PRICE_BOOTH_1 = 1800;
-const PRICE_BOOTH_2 = 3600;
-const PRICE_MEAL = 36;
-const PRICE_TERROIR_DINNER = 33;
-const PRICE_GALA_EXTRA = 65;
-const LOGO_URL = 'https://aamb-accescontrole.github.io/Inscription_partenaires/logo-aamb.png';
-const MAX_PERSONS = 10;
+<div class="live-total" id="liveTotal" hidden><span>Total estimé :</span><strong id="liveTotalValue">0,00 € TTC</strong></div>
+<div class="toast" id="toast" role="alert"></div>
 
-function initBadgesSelect() {
-  const select = document.getElementById('badges');
-  for (let i = 0; i <= 20; i++) {
-    const option = document.createElement('option');
-    option.value = i; option.textContent = i;
-    select.appendChild(option);
-  }
-}
-let personCount = 0;
-function addPerson() {
-  if (personCount >= MAX_PERSONS) { alert('Maximum ' + MAX_PERSONS + ' personnes.'); return; }
-  personCount++;
-  const container = document.getElementById('representativesContainer');
-  const div = document.createElement('div');
-  div.className = 'person-group';
-  div.innerHTML = `
-    <div class="person-title"><span class="person-number">Personne ${personCount}</span><button type="button" class="btn-remove-person" onclick="removePerson(this)" title="Supprimer cette personne">✕</button></div>
-    <div class="inline-fields">
-      <div class="form-group"><label>NOM et Prénom</label><input type="text" name="repName${personCount}"></div>
-      <div class="form-group"><label>Téléphone</label><input type="tel" name="repPhone${personCount}"></div>
-      <div class="form-group"><label>Adresse email</label><input type="email" name="repEmail${personCount}"></div>
-    </div>`;
-  container.appendChild(div);
-}
-function removePerson(btn) {
-  const groups = document.querySelectorAll('#representativesContainer .person-group');
-  if (groups.length > 1) { btn.closest('.person-group').remove(); reindexPersons(); }
-  else { alert('Il doit rester au moins une personne.'); }
-}
-function reindexPersons() {
-  const groups = document.querySelectorAll('#representativesContainer .person-group');
-  personCount = groups.length;
-  groups.forEach((group, idx) => {
-    const n = idx + 1;
-    group.querySelector('.person-number').textContent = 'Personne ' + n;
-    group.querySelector('input[type="text"]').name = 'repName' + n;
-    group.querySelector('input[type="tel"]').name = 'repPhone' + n;
-    group.querySelector('input[type="email"]').name = 'repEmail' + n;
-  });
-}
-function getBoothCount() {
-  const val = document.getElementById('boothSpaces').value;
-  if (val === '0') return 0;
-  if (val === '1 emplacement 3x2m') return 1;
-  if (val === '2 emplacements 3x2m soit 6x2m') return 2;
-  return -1;
-}
-function formatPrice(amount) { return amount.toFixed(2).replace('.', ',') + ' € TTC'; }
-function updateBoothInfo() {
-  const count = getBoothCount();
-  const priceEl = document.getElementById('boothPrice');
-  const infoEl = document.getElementById('boothInfo');
-  if (count === 0) {
-    priceEl.textContent = '+ ' + formatPrice(0);
-    infoEl.style.display = 'block';
-    infoEl.textContent = 'Aucun repas ni soirée de gala inclus avec cette réservation.';
-  } else if (count === 1) {
-    priceEl.textContent = '+ ' + formatPrice(PRICE_BOOTH_1);
-    infoEl.style.display = 'block';
-    infoEl.innerHTML = '✅ Inclus avec votre réservation : <strong>2 repas de midi le mercredi</strong>, <strong>2 repas de midi le jeudi</strong> et <strong>1 soirée de gala</strong>.';
-  } else if (count === 2) {
-    priceEl.textContent = '+ ' + formatPrice(PRICE_BOOTH_2);
-    infoEl.style.display = 'block';
-    infoEl.innerHTML = '✅ Inclus avec votre réservation : <strong>4 repas de midi le mercredi</strong>, <strong>4 repas de midi le jeudi</strong> et <strong>2 soirées de gala</strong>.';
-  } else { priceEl.textContent = ''; infoEl.style.display = 'none'; }
-  updateGalaFreeEntries();
-  updateIncludedMealsEntries();
-  updateMealsIncludedInfo();
-}
-function updateGalaFreeEntries() {
-  const count = getBoothCount();
-  const select = document.getElementById('galaFreeEntries');
-  const currentVal = select.value;
-  select.innerHTML = '';
-  for (let i = 0; i <= count; i++) {
-    const option = document.createElement('option');
-    option.value = i; option.textContent = i;
-    select.appendChild(option);
-  }
-  if (parseInt(currentVal) <= count) select.value = currentVal;
-}
-function updateIncludedMealsEntries() {
-  const count = getBoothCount();
-  const maxIncluded = count === 2 ? 4 : (count === 1 ? 2 : 0);
-  ['wedIncludedMeals', 'thuIncludedMeals'].forEach(id => {
-    const select = document.getElementById(id);
-    if (!select) return;
-    const currentVal = parseInt(select.value) || 0;
-    select.innerHTML = '';
-    for (let i = 0; i <= maxIncluded; i++) {
-      const option = document.createElement('option');
-      option.value = i; option.textContent = i;
-      select.appendChild(option);
-    }
-    select.value = String(Math.min(currentVal, maxIncluded));
-  });
-}
-function updateMealsIncludedInfo() {
-  const count = getBoothCount();
-  const infoEl = document.getElementById('mealsIncludedInfo');
-  if (count === 0) { infoEl.style.display = 'block'; infoEl.textContent = '⚠️ Vous ne disposez d\'aucun repas inclus avec votre réservation.'; }
-  else if (count === 1) { infoEl.style.display = 'block'; infoEl.textContent = '✅ Vous disposez de 2 repas inclus le mercredi midi et 2 le jeudi midi. Indiquez ci-dessus combien vous en utiliserez.'; }
-  else if (count === 2) { infoEl.style.display = 'block'; infoEl.textContent = '✅ Vous disposez de 4 repas inclus le mercredi midi et 4 le jeudi midi. Indiquez ci-dessus combien vous en utiliserez.'; }
-  else { infoEl.style.display = 'none'; }
-}
-function updateFinancialDisplay() {
-  const items = [
-    { radio: 'cocktailParticipation', amount: 'cocktailAmount', display: 'cocktailPrice' },
-    { radio: 'pauseParticipation', amount: 'pauseAmount', display: 'pausePrice' },
-    { radio: 'terroirParticipation', amount: 'terroirAmount', display: 'terroirPrice' },
-    { radio: 'galaParticipation', amount: 'galaAmount', display: 'galaPrice' },
-    { radio: 'studentFeesParticipation', amount: 'studentFeesAmount', display: 'studentFeesPrice' },
-    { radio: 'prizeParticipation', amount: 'prizeParticipationAmount', display: 'prizeParticipationPrice' }
-  ];
-  items.forEach(item => {
-    const radio = document.querySelector(`input[name="${item.radio}"]:checked`);
-    const amount = document.getElementById(item.amount).value;
-    const display = document.getElementById(item.display);
-    if (radio && radio.value === 'Oui' && amount && !isNaN(parseFloat(amount))) display.textContent = '+ ' + formatPrice(parseFloat(amount));
-    else display.textContent = '';
-  });
-}
-function updateMealsTotal() {
-  const wed = parseInt(document.getElementById('lunchWednesday').value) || 0;
-  const thu = parseInt(document.getElementById('lunchThursday').value) || 0;
-  document.getElementById('mealsTotalPrice').textContent = '+ ' + formatPrice((wed + thu) * PRICE_MEAL);
-}
-function updateTerroirTotal() {
-  const count = parseInt(document.getElementById('terroirDinner').value) || 0;
-  document.getElementById('terroirDinnerPrice').textContent = '+ ' + formatPrice(count * PRICE_TERROIR_DINNER);
-}
-function updateGalaTotal() {
-  const count = parseInt(document.getElementById('galaExtraEntries').value) || 0;
-  document.getElementById('galaExtraPrice').textContent = '+ ' + formatPrice(count * PRICE_GALA_EXTRA);
-}
-function updateGalaInfo() { updateGalaTotal(); }
-function updateAdPrice() {
-  const radio = document.querySelector('input[name="adDocuments"]:checked');
-  const display = document.getElementById('adPrice');
-  if (!radio) { display.textContent = ''; return; }
-  if (radio.value === 'Non') display.textContent = '+ ' + formatPrice(0);
-  else {
-    const count = getBoothCount();
-    display.textContent = count > 0 ? '+ ' + formatPrice(250) : '+ ' + formatPrice(500);
-  }
-}
-function nextSection(current) {
-  const currentSection = document.getElementById(`section${current}`);
-  const requiredFields = currentSection.querySelectorAll('[required]');
-  let valid = true;
-  requiredFields.forEach(field => {
-    if (field.type === 'radio') {
-      const name = field.name;
-      const isChecked = currentSection.querySelector(`input[name="${name}"]:checked`);
-      if (!isChecked) { valid = false; field.closest('.radio-group').style.border = '2px solid #e74c3c'; field.closest('.radio-group').style.padding = '10px'; field.closest('.radio-group').style.borderRadius = '8px'; }
-      else field.closest('.radio-group').style.border = 'none';
-    } else if (!field.value.trim()) { valid = false; field.style.borderColor = '#e74c3c'; }
-    else field.style.borderColor = '#ddd';
-  });
-  if (!valid) { alert('Veuillez remplir tous les champs obligatoires'); return; }
-  if (current === 5) fillRecap();
-  document.getElementById(`section${current}`).classList.remove('active');
-  document.getElementById(`section${current + 1}`).classList.add('active');
-  updateProgressBar(current + 1);
-  window.scrollTo(0, 0);
-}
-function previousSection(current) {
-  document.getElementById(`section${current}`).classList.remove('active');
-  document.getElementById(`section${current - 1}`).classList.add('active');
-  updateProgressBar(current - 1);
-  window.scrollTo(0, 0);
-}
-function updateProgressBar(section) {
-  document.getElementById('progressBar').style.width = (section / 6) * 100 + '%';
-}
-function getFormData() {
-  const form = document.getElementById('partnerForm');
-  const formData = new FormData(form);
-  const formDataObj = Object.fromEntries(formData.entries());
-  const checkboxFields = ['quality_fabricant','quality_distributeur','quality_maintenance','quality_service','quality_autre','sector_endoscopie','sector_perfusion','sector_ventilation','sector_rechauffement','sector_imagerie','sector_desinfection','sector_exploration','sector_laboratoire','sector_metrologie','sector_batterie','sector_odontologie','sector_optique','sector_accessoires','sector_monitorage','sector_instrumentation','sector_appareils','sector_humanitaire','sector_maintenances','sector_bras','sector_autres'];
-  checkboxFields.forEach(field => {
-    const cb = document.querySelector(`input[name="${field}"]`);
-    formDataObj[field] = cb && cb.checked ? 'Oui' : '';
-  });
-  return formDataObj;
-}
-function fillRecap() {
-  try {
-    const data = getFormData();
-    const count = getBoothCount();
-    const boothVal = document.getElementById('boothSpaces').value;
-    const setRecap = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
-    setRecap('recapBooth', boothVal || '-');
-    const boothPrices = { '0': 0, '1 emplacement 3x2m': PRICE_BOOTH_1, '2 emplacements 3x2m soit 6x2m': PRICE_BOOTH_2 };
-    const boothPrice = boothPrices[boothVal] || 0;
-    setRecap('recapBoothPrice', formatPrice(boothPrice));
-    const getFinancial = (radioName, amountId) => {
-      const radio = document.querySelector(`input[name="${radioName}"]:checked`);
-      if (radio && radio.value === 'Oui') {
-        const amountEl = document.getElementById(amountId);
-        const amount = amountEl ? amountEl.value : '';
-        const val = amount && !isNaN(parseFloat(amount)) ? parseFloat(amount) : 0;
-        return { text: formatPrice(val), value: val };
-      }
-      return { text: formatPrice(0), value: 0 };
-    };
-    const cocktail = getFinancial('cocktailParticipation', 'cocktailAmount');
-    const pause = getFinancial('pauseParticipation', 'pauseAmount');
-    const terroir = getFinancial('terroirParticipation', 'terroirAmount');
-    const gala = getFinancial('galaParticipation', 'galaAmount');
-    const studentFees = getFinancial('studentFeesParticipation', 'studentFeesAmount');
-    const prizeParticipation = getFinancial('prizeParticipation', 'prizeParticipationAmount');
-    setRecap('recapCocktail', cocktail.text);
-    setRecap('recapPause', pause.text);
-    setRecap('recapTerroir', terroir.text);
-    setRecap('recapGala', gala.text);
-    setRecap('recapStudentFees', studentFees.text);
-    setRecap('recapPrizeParticipation', prizeParticipation.text);
-    const providePrizeRadio = document.querySelector('input[name="providePrize"]:checked');
-    let prizeProvidedValue = 0;
-    if (providePrizeRadio && providePrizeRadio.value === 'Oui') {
-      const prizeValueEl = document.querySelector('input[name="prizeValue"]');
-      prizeProvidedValue = prizeValueEl ? (parseFloat(prizeValueEl.value) || 0) : 0;
-    }
-    setRecap('recapPrizeProvided', formatPrice(prizeProvidedValue));
-    const lunchWed = parseInt(document.getElementById('lunchWednesday').value) || 0;
-    const lunchThu = parseInt(document.getElementById('lunchThursday').value) || 0;
-    const wedIncluded = parseInt(document.getElementById('wedIncludedMeals').value) || 0;
-    const thuIncluded = parseInt(document.getElementById('thuIncludedMeals').value) || 0;
-    const totalMealsWed = wedIncluded + lunchWed;
-    const totalMealsThu = thuIncluded + lunchThu;
-    const merLabel = lunchWed === 1 ? 'payant' : 'payants';
-    const jeuLabel = lunchThu === 1 ? 'payant' : 'payants';
-    setRecap('recapLunchWed', `MER. ${totalMealsWed} repas (${lunchWed} ${merLabel} et ${wedIncluded} inclus) / JEU. ${totalMealsThu} repas (${lunchThu} ${jeuLabel} et ${thuIncluded} inclus)`);
-    const mealsPrice = (lunchWed + lunchThu) * PRICE_MEAL;
-    setRecap('recapMealsPrice', formatPrice(mealsPrice));
-    const terroirDinner = parseInt(document.getElementById('terroirDinner').value) || 0;
-    const terroirLabel = terroirDinner === 1 ? 'payant' : 'payants';
-    setRecap('recapTerroirDinner', terroirDinner > 0 ? `${terroirDinner} ${terroirLabel}` : '0');
-    setRecap('recapTerroirDinnerPrice', formatPrice(terroirDinner * PRICE_TERROIR_DINNER));
-    const galaFree = parseInt(document.getElementById('galaFreeEntries').value) || 0;
-    const galaExtra = parseInt(document.getElementById('galaExtraEntries').value) || 0;
-    const totalGalaEntries = galaFree + galaExtra;
-    const galaExtraLabel = galaExtra === 1 ? 'payante' : 'payantes';
-    const galaFreeLabel = galaFree === 1 ? 'incluse' : 'incluses';
-    const galaTotalLabel = totalGalaEntries === 1 ? 'soirée' : 'soirées';
-    setRecap('recapGalaFree', `${totalGalaEntries} ${galaTotalLabel} de gala (${galaExtra} ${galaExtraLabel} et ${galaFree} ${galaFreeLabel})`);
-    setRecap('recapGalaExtraPrice', formatPrice(galaExtra * PRICE_GALA_EXTRA));
-    const regimeFields = [
-      { name: 'wedNoPork', type: 'pork', meal: 'MER midi' }, { name: 'thuNoPork', type: 'pork', meal: 'JEU midi' }, { name: 'terroirNoPork', type: 'pork', meal: 'soirée terroir' }, { name: 'galaNoPork', type: 'pork', meal: 'soirée de gala' },
-      { name: 'wedNoMeat', type: 'meat', meal: 'MER midi' }, { name: 'thuNoMeat', type: 'meat', meal: 'JEU midi' }, { name: 'terroirNoMeat', type: 'meat', meal: 'soirée terroir' }, { name: 'galaNoMeat', type: 'meat', meal: 'soirée de gala' },
-      { name: 'wedNoGluten', type: 'gluten', meal: 'MER midi' }, { name: 'thuNoGluten', type: 'gluten', meal: 'JEU midi' }, { name: 'terroirNoGluten', type: 'gluten', meal: 'soirée terroir' }, { name: 'galaNoGluten', type: 'gluten', meal: 'soirée de gala' }
-    ];
-    const regimesByType = { 'pork': [], 'meat': [], 'gluten': [] };
-    regimeFields.forEach(field => {
-      const input = document.querySelector(`[name="${field.name}"]`);
-      const value = input ? (parseInt(input.value) || 0) : 0;
-      if (value > 0) regimesByType[field.type].push(`${value} repas ${field.meal}`);
-    });
-    setRecap('recapRegimePork', regimesByType['pork'].length > 0 ? regimesByType['pork'].join(', ') : '-');
-    setRecap('recapRegimeMeat', regimesByType['meat'].length > 0 ? regimesByType['meat'].join(', ') : '-');
-    setRecap('recapRegimeGluten', regimesByType['gluten'].length > 0 ? regimesByType['gluten'].join(', ') : '-');
-    const adRadio = document.querySelector('input[name="adDocuments"]:checked');
-    let adPrice = 0;
-    if (adRadio) {
-      if (adRadio.value === 'Non') { setRecap('recapAd', 'Non'); adPrice = 0; }
-      else { setRecap('recapAd', count > 0 ? 'Oui (avec stand)' : 'Oui (sans stand)'); adPrice = count > 0 ? 250 : 500; }
-    } else setRecap('recapAd', '-');
-    setRecap('recapAdPrice', formatPrice(adPrice));
-    const fournitures = [];
-    if (data.provideNotepads === 'Oui') fournitures.push('200 blocs-notes');
-    if (data.providePens === 'Oui') fournitures.push('200 stylos');
-    if (data.provideBags === 'Oui') fournitures.push('200 sacoches');
-    setRecap('recapFournitures', fournitures.length > 0 ? fournitures.join(', ') : '-');
-    setRecap('recapKnowledgeQuestions', data.knowledgeQuestions || '-');
-    setRecap('recapStandGame', data.standGame || '-');
-    setRecap('recapPrizeDistribution', data.prizeDistribution || '-');
-    setRecap('recapWorkshop', data.workshopInterest || '-');
-    setRecap('recapWorkshopTheme', data.workshopTheme || '-');
-    const total = boothPrice + cocktail.value + pause.value + terroir.value + gala.value + studentFees.value + prizeParticipation.value + prizeProvidedValue + mealsPrice + (terroirDinner * PRICE_TERROIR_DINNER) + (galaExtra * PRICE_GALA_EXTRA) + adPrice;
-    setRecap('recapTotal', formatPrice(total));
-    return { data, boothPrice, cocktail, pause, terroir, gala, studentFees, prizeParticipation, prizeProvidedValue, mealsPrice, terroirDinner, galaExtra, adPrice, total, count, boothVal, lunchWed, lunchThu, wedIncluded, thuIncluded, galaFree };
-  } catch (error) {
-    console.error("❌ Erreur dans fillRecap():", error);
-    alert("Erreur lors du remplissage du récapitulatif: " + error.message);
-    return null;
-  }
-}
-function getRegimeText(type, data) {
-  const fields = {
-    'pork': [{ name: 'wedNoPork', meal: 'MER midi' }, { name: 'thuNoPork', meal: 'JEU midi' }, { name: 'terroirNoPork', meal: 'soirée terroir' }, { name: 'galaNoPork', meal: 'soirée de gala' }],
-    'meat': [{ name: 'wedNoMeat', meal: 'MER midi' }, { name: 'thuNoMeat', meal: 'JEU midi' }, { name: 'terroirNoMeat', meal: 'soirée terroir' }, { name: 'galaNoMeat', meal: 'soirée de gala' }],
-    'gluten': [{ name: 'wedNoGluten', meal: 'MER midi' }, { name: 'thuNoGluten', meal: 'JEU midi' }, { name: 'terroirNoGluten', meal: 'soirée terroir' }, { name: 'galaNoGluten', meal: 'soirée de gala' }]
-  };
-  const items = [];
-  fields[type].forEach(field => {
-    const value = parseInt(data[field.name]) || 0;
-    if (value > 0) items.push(`${value} repas ${field.meal}`);
-  });
-  return items.length > 0 ? items.join(', ') : '-';
-}
-function generateBonDeCommandeHTML(recapData) {
-  const { data, boothPrice, cocktail, pause, terroir, gala, studentFees, prizeParticipation, prizeProvidedValue, mealsPrice, terroirDinner, galaExtra, adPrice, total, boothVal, lunchWed, lunchThu, wedIncluded, thuIncluded, galaFree } = recapData;
-  const companyName = data.companyName || 'Non renseigné';
-  const decisionMaker = data.decisionMakerName || '-';
-  const billingAddress = data.billingAddress || '-';
-  const billingContact = data.billingContactName || '-';
-  const dateStr = new Date().toLocaleDateString('fr-FR');
-  const token = data.token || 'N/A';
-  const totalGalaEntries = parseInt(galaFree) + parseInt(galaExtra);
-  const fournitures = [];
-  if (data.provideBags === 'Oui') fournitures.push('200 sacoches');
-  if (data.provideNotepads === 'Oui') fournitures.push('200 blocs-notes');
-  if (data.providePens === 'Oui') fournitures.push('200 stylos');
-  const fournituresText = fournitures.length > 0 ? fournitures.join(', ') : '-';
-  const merLabel = lunchWed === 1 ? 'payant' : 'payants';
-  const jeuLabel = lunchThu === 1 ? 'payant' : 'payants';
-  const repasMerJeuText = `MER. ${wedIncluded + lunchWed} repas (${lunchWed} ${merLabel} et ${wedIncluded} inclus) / JEU. ${thuIncluded + lunchThu} repas (${lunchThu} ${jeuLabel} et ${thuIncluded} inclus)`;
-  const terroirLabel = terroirDinner === 1 ? 'payant' : 'payants';
-  const terroirText = terroirDinner > 0 ? `${terroirDinner} ${terroirLabel}` : '0';
-  const galaExtraLabel = galaExtra === 1 ? 'payante' : 'payantes';
-  const galaFreeLabel = galaFree === 1 ? 'incluse' : 'incluses';
-  const galaTotalLabel = totalGalaEntries === 1 ? 'soirée' : 'soirées';
-  const galaText = `${totalGalaEntries} ${galaTotalLabel} de gala (${galaExtra} ${galaExtraLabel} et ${galaFree} ${galaFreeLabel})`;
-  return `
-    <div class="bc-header">
-      <img class="bc-header-logo" src="${LOGO_URL}" alt="AAMB Logo">
-      <div class="bc-header-title">
-        <h1>BON DE COMMANDE</h1>
-        <p>AAMB - Journées Techniques du Bâtiment 2026</p>
-        <p>Besançon - 17, 18 et 19 novembre 2026</p>
-        <p style="margin-top: 4px;"><strong>Date :</strong> ${dateStr} | <strong>Référence :</strong> ${token}</p>
-      </div>
-    </div>
-    <div class="bc-section">
-      <div class="bc-two-columns">
-        <div class="bc-col"><h4>Société & Responsable</h4><div class="bc-item"><span class="bc-label">Société :</span><span class="bc-value">${companyName}</span></div><div class="bc-item"><span class="bc-label">Responsable :</span><span class="bc-value">${decisionMaker}</span></div></div>
-        <div class="bc-col"><h4>Facturation</h4><div class="bc-item"><span class="bc-label">Adresse :</span><span class="bc-value">${billingAddress}</span></div><div class="bc-item"><span class="bc-label">Référent :</span><span class="bc-value">${billingContact}</span></div></div>
-      </div>
-    </div>
-    <div class="bc-section">
-      <h3>📍 Emplacement & Logistique</h3>
-      <div class="bc-item"><span class="bc-label">Emplacements :</span><span class="bc-value">${boothVal || '-'}</span></div>
-      <div class="bc-item"><span class="bc-label">Coût emplacement :</span><span class="bc-price">${formatPrice(boothPrice)}</span></div>
-    </div>
-    <div class="bc-section">
-      <h3>💰 Participations Financières</h3>
-      <div class="bc-item"><span class="bc-label">Cocktail de bienvenue :</span><span class="bc-price">${formatPrice(cocktail.value)}</span></div>
-      <div class="bc-item"><span class="bc-label">Pause :</span><span class="bc-price">${formatPrice(pause.value)}</span></div>
-      <div class="bc-item"><span class="bc-label">Soirée Terroir :</span><span class="bc-price">${formatPrice(terroir.value)}</span></div>
-      <div class="bc-item"><span class="bc-label">Soirée de Gala :</span><span class="bc-price">${formatPrice(gala.value)}</span></div>
-      <div class="bc-item"><span class="bc-label">Frais étudiants :</span><span class="bc-price">${formatPrice(studentFees.value)}</span></div>
-      <div class="bc-item"><span class="bc-label">Lot fourni (valeur) :</span><span class="bc-price">${formatPrice(prizeProvidedValue)}</span></div>
-      <div class="bc-item"><span class="bc-label">Participation financière lot :</span><span class="bc-price">${formatPrice(prizeParticipation.value)}</span></div>
-    </div>
-    <div class="bc-section">
-      <h3>🍽️ Repas et Soirées</h3>
-      <div class="bc-item"><span class="bc-label">Repas mercredi midi et jeudi midi :</span><span class="bc-value">${repasMerJeuText}</span></div>
-      <div class="bc-item"><span class="bc-label">Coût repas supplémentaires :</span><span class="bc-price">${formatPrice(mealsPrice)}</span></div>
-      <div class="bc-item"><span class="bc-label">Soirée Terroir (repas) :</span><span class="bc-value">${terroirText}</span></div>
-      <div class="bc-item"><span class="bc-label">Coût soirée Terroir :</span><span class="bc-price">${formatPrice(terroirDinner * PRICE_TERROIR_DINNER)}</span></div>
-      <div class="bc-item"><span class="bc-label">Entrées gala :</span><span class="bc-value">${galaText}</span></div>
-      <div class="bc-item"><span class="bc-label">Coût entrées gala suppl. :</span><span class="bc-price">${formatPrice(galaExtra * PRICE_GALA_EXTRA)}</span></div>
-      <div class="bc-item"><span class="bc-label">Repas sans porc :</span><span class="bc-value">${getRegimeText('pork', data)}</span></div>
-      <div class="bc-item"><span class="bc-label">Repas sans viande :</span><span class="bc-value">${getRegimeText('meat', data)}</span></div>
-      <div class="bc-item"><span class="bc-label">Repas sans gluten :</span><span class="bc-value">${getRegimeText('gluten', data)}</span></div>
-    </div>
-    <div class="bc-section">
-      <h3>📄 Documents & Services</h3>
-      <div class="bc-item"><span class="bc-label">Coût documents publicitaires :</span><span class="bc-price">${formatPrice(adPrice)}</span></div>
-      <div class="bc-item"><span class="bc-label">Fournitures :</span><span class="bc-value">${fournituresText}</span></div>
-    </div>
-    <div class="bc-total"><span>MONTANT TOTAL TTC :</span><span class="bc-total-value">${formatPrice(total)}</span></div>
-    <div class="bc-cachet"><strong>Cachet de l'entreprise</strong><br><em>(à apposer et signer)</em></div>
-    <div class="bc-footer"><p>AAMB - Association des Ambulanciers de la Médecine du Bâtiment</p><p>JTB 2026 - Besançon - 17, 18 et 19 novembre 2026 | Email : jtb.partenaire@aamb.asso.fr</p></div>
-  `;
-}
-async function generatePDF() {
-  try {
-    const recapData = fillRecap();
-    if (!recapData) return null;
-    const bonDiv = document.getElementById('bonDeCommande');
-    bonDiv.innerHTML = generateBonDeCommandeHTML(recapData);
-    await new Promise(resolve => setTimeout(resolve, 300));
-    const canvas = await html2canvas(bonDiv, { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: 800, logging: false, letterRendering: true, removeContainer: true });
-    const imgData = canvas.toDataURL('image/jpeg', 0.9);
-    const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF('p', 'mm', 'a4');
-    const imgWidth = 210;
-    const pageHeight = 297;
-    const imgHeight = (canvas.height * imgWidth) / canvas.width;
-    let heightLeft = imgHeight;
-    let position = 0;
-    pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-    heightLeft -= pageHeight;
-    while (heightLeft > 0) {
-      position = heightLeft - imgHeight;
-      pdf.addPage();
-      pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-      heightLeft -= pageHeight;
-    }
-    const pdfOutput = pdf.output('datauristring');
-    console.log(`✅ PDF généré : ${Math.round(pdfOutput.length / 1024)} Ko`);
-    return pdfOutput;
-  } catch (e) {
-    console.error("❌ Erreur PDF:", e);
-    return null;
-  }
-}
-async function submitForm() {
-  const submitBtn = document.querySelector('#section6 .btn-primary');
-  const originalText = submitBtn.innerText;
-  submitBtn.innerText = 'Génération du bon de commande...';
-  submitBtn.disabled = true;
-  try {
-    const pdfBase64 = await generatePDF();
-    const data = getFormData();
-    data.timestamp = new Date().toISOString();
-    data.token = window.editToken || generateToken();
-    data.action = window.editToken ? 'update' : 'create';
-    if (pdfBase64 && pdfBase64.length > 10000000) console.warn("⚠️ PDF trop lourd. Envoi sans pièce jointe.");
-    else data.pdfBase64 = pdfBase64;
-    submitBtn.innerText = 'Envoi en cours...';
-    await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(data) });
-    document.querySelectorAll('.section').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
-    document.querySelector('.buttons').style.display = 'none';
-    document.querySelector('.progress-bar').style.display = 'none';
-    document.getElementById('successMessage').classList.add('show');
-    document.getElementById('successMessage').style.display = 'block';
-    window.scrollTo(0, 0);
-  } catch (error) {
-    console.error('❌ Erreur:', error);
-    alert('Erreur lors de la génération ou de l\'envoi. Veuillez réessayer.');
-    submitBtn.innerText = originalText;
-    submitBtn.disabled = false;
-  }
-}
-function generateToken() {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-    const r = Math.random() * 16 | 0;
-    const v = c === 'x' ? r : (r & 0x3 | 0x8);
-    return v.toString(16);
-  });
-}
-document.addEventListener('DOMContentLoaded', function() {
-  addPerson();
-  initBadgesSelect();
-});
-window.addEventListener('load', async function() {
-  const urlParams = new URLSearchParams(window.location.search);
-  const token = urlParams.get('token');
-  if (!token) return;
-  window.editToken = token;
-  const overlay = document.getElementById('loadingOverlay');
-  const loadingError = document.getElementById('loadingError');
-  overlay.classList.add('active');
-  try {
-    const response = await fetch(`${SCRIPT_URL}?token=${token}`);
-    const data = await response.json();
-    if (data.error) {
-      loadingError.textContent = "❌ " + data.error;
-      loadingError.style.display = 'block';
-      setTimeout(() => overlay.classList.remove('active'), 3000);
-      return;
-    }
-    // 1. Reconstruire les personnes
-    const repContainer = document.getElementById('representativesContainer');
-    repContainer.innerHTML = '';
-    personCount = 0;
-    let repCount = 0;
-    for (let i = 1; i <= MAX_PERSONS; i++) {
-      if (data['repName' + i] || data['repPhone' + i] || data['repEmail' + i]) repCount = i;
-    }
-    for (let i = 0; i < Math.max(1, repCount); i++) addPerson();
-    // 2. Emplacement d'abord (initialise les menus dépendants)
-    if (data.boothSpaces) {
-      document.getElementById('boothSpaces').value = data.boothSpaces;
-      updateBoothInfo();
-    }
-    // 3. Remplir tous les champs
-    Object.keys(data).forEach(key => {
-      const input = document.querySelector(`[name="${key}"]`);
-      if (input) {
-        const value = data[key];
-        if (value !== undefined && value !== null) {
-          if (input.type === 'radio') {
-            const radio = document.querySelector(`input[name="${key}"][value="${value}"]`);
-            if (radio) radio.checked = true;
-          } else if (input.tagName === 'SELECT' || input.tagName === 'TEXTAREA') {
-            input.value = value;
-          } else if (input.type === 'number') {
-            input.value = value === '' ? 0 : value;
-          } else if (input.type !== 'file' && input.type !== 'checkbox') {
-            input.value = value;
-          }
-        }
-      }
-    });
-    // 4. Cases à cocher
-    const checkboxFields = ['quality_fabricant','quality_distributeur','quality_maintenance','quality_service','quality_autre','sector_endoscopie','sector_perfusion','sector_ventilation','sector_rechauffement','sector_imagerie','sector_desinfection','sector_exploration','sector_laboratoire','sector_metrologie','sector_batterie','sector_odontologie','sector_optique','sector_accessoires','sector_monitorage','sector_instrumentation','sector_appareils','sector_humanitaire','sector_maintenances','sector_bras','sector_autres'];
-    checkboxFields.forEach(field => {
-      if (data[field] === 'Oui') {
-        const cb = document.querySelector(`input[name="${field}"]`);
-        if (cb) cb.checked = true;
-      }
-    });
-    // 5. Mises à jour des affichages
-    updateBoothInfo();
-    updateFinancialDisplay();
-    updateMealsTotal();
-    updateTerroirTotal();
-    updateGalaTotal();
-    updateAdPrice();
-    const btn = document.querySelector('#section6 .btn-primary');
-    if (btn) btn.innerText = '✓ Mettre à jour le formulaire';
-    setTimeout(() => overlay.classList.remove('active'), 500);
-  } catch (err) {
-    loadingError.textContent = "❌ Erreur lors du chargement des données.";
-    loadingError.style.display = 'block';
-    setTimeout(() => overlay.classList.remove('active'), 3000);
-  }
-});
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js')
-    .then(() => console.log('✅ Service Worker registered'))
-    .catch(err => console.error('❌ SW error:', err));
-}
-</script>
+<script src="jspdf.umd.min.js?v=1.0"></script>
+<script src="config-defaut.js?v=1.0"></script>
+<script src="pdf.js?v=1.0"></script>
+<script src="app.js?v=1.0"></script>
 </body>
 </html>
