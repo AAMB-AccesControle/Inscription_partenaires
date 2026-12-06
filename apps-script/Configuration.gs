@@ -954,7 +954,27 @@ function cfg_ajouterMenu() {
     .addItem('🔄 Publier les modifications maintenant', 'cfg_viderCache')
     .addSeparator()
     .addItem('⚙️ Initialiser la configuration (1re fois uniquement)', 'cfg_initialiser')
+    .addSeparator()
+    .addItem('🗄️ Archiver les réponses (nouvelle édition)', 'cfg_archiverReponses')
     .addToUi();
+}
+
+/* Nouvelle édition : copie « Feuille 1 » et « Historique » en archive,
+   puis vide « Feuille 1 ». Les colonnes se recréent au premier envoi. */
+function cfg_archiverReponses() {
+  var ui = SpreadsheetApp.getUi();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('Feuille 1');
+  if (!sh) { ui.alert('Feuille « Feuille 1 » introuvable.'); return; }
+  var rep = ui.alert('Archiver les réponses ?', 'Une copie de « Feuille 1 » (et de « Historique ») sera créée, puis « Feuille 1 » sera vidée pour la nouvelle édition. Continuer ?', ui.ButtonSet.YES_NO);
+  if (rep !== ui.Button.YES) return;
+  var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd-MM-yyyy HH:mm');
+  sh.copyTo(ss).setName('Réponses archivées ' + stamp);
+  var h = ss.getSheetByName('Historique');
+  if (h) h.setName('Historique archivé ' + stamp);
+  sh.clear();
+  sh.getRange(1, 1, 1, 2).setValues([['token', 'timestamp']]).setFontWeight('bold');
+  ui.alert('✅ Réponses archivées dans « Réponses archivées ' + stamp + ' ». « Feuille 1 » est prête pour la nouvelle édition.');
 }
 
 function cfg_viderCache() {
@@ -1188,6 +1208,7 @@ function cfg_creerAide_(ss) {
     ['adDocuments', 'Sans emplacement, le prix de la réponse payante est remplacé par « Documents publicitaires : prix SANS emplacement » (Paramètres).'],
     ['Remise anticipée', 'Feuille Paramètres : si la date de PREMIÈRE inscription est antérieure à la date limite, la remise est déduite du total (jamais plus que le total). Mettre 0 pour la supprimer.'],
     ['', ''],
+    ['Nouvelle édition', 'Menu AAMB Formulaire > Archiver les réponses : copie les réponses dans une feuille d\'archive et vide « Feuille 1 ».'],
     ['Attention', 'Supprimer une question ne supprime pas sa colonne dans la feuille des réponses (les anciennes réponses sont conservées). Une nouvelle question crée automatiquement sa colonne au premier envoi.']
   ];
   sa.getRange(1, 1, t.length, 2).setValues(t).setWrap(true).setVerticalAlignment('top');
