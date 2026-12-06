@@ -1029,7 +1029,9 @@ function cfg_initialiser() {
     sh.copyTo(ss).setName(CFG_SHEET + ' (copie ' + stamp + ')');
     var spOld = ss.getSheetByName(CFG_PARAMS_SHEET);
     if (spOld) { spOld.copyTo(ss).setName(CFG_PARAMS_SHEET + ' (copie ' + stamp + ')'); remplacerParams = true; }
-    sh.clear(); sh.clearConditionalFormatRules(); sh.getDataRange().clearDataValidations();
+    // les anciennes listes déroulantes sont retirées AVANT d'écrire (sinon un nouveau type serait refusé)
+    sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).clearDataValidations();
+    sh.clear(); sh.clearConditionalFormatRules();
   }
   if (!sh) sh = ss.insertSheet(CFG_SHEET, 0);
 
