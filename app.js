@@ -6,7 +6,7 @@
 'use strict';
 
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxrBpkvroCmgWB-bK0Kt6ZEeNgTUjVcVZMyH8OtTCDsrXIw8PJhrfCgoZWkMoJZ7aM/exec';
-const APP_VERSION = '1.2';
+const APP_VERSION = '1.3';
 const CONFIG_CACHE_KEY = 'aamb_partenaire_config_v1';
 const CONFIG_TIMEOUT_MS = 8000;
 
@@ -348,7 +348,7 @@ function inline(s) {
   return esc(s).replace(/^([A-ZÀ-Ý0-9'’ \/&-]{3,}\s?:)/, '<strong>$1</strong>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 }
 function closeBubbles(except) {
-  $$('.help-bubble').forEach(b => { if (b !== except) { b.hidden = true; const btn = b.previousElementSibling; if (btn) btn.setAttribute('aria-expanded', 'false'); } });
+  $$('.help-bubble').forEach(b => { if (b !== except) { b.hidden = true; b.parentElement.classList.remove('open'); const btn = b.previousElementSibling; if (btn) btn.setAttribute('aria-expanded', 'false'); } });
 }
 function stripEmoji(s) { return String(s).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2139}\u{FE0F}\u{200D}]/gu, '').trim(); }
 
@@ -777,7 +777,7 @@ async function start() {
 document.addEventListener('click', e => {
   const t = e.target;
   const hb = t.closest('.help-btn');
-  if (hb) { const bub = hb.nextElementSibling; const open = bub.hidden; closeBubbles(bub); bub.hidden = !open; hb.setAttribute('aria-expanded', String(open)); e.preventDefault(); return; }
+  if (hb) { const bub = hb.nextElementSibling; const open = bub.hidden; closeBubbles(bub); bub.hidden = !open; hb.setAttribute('aria-expanded', String(open)); hb.parentElement.classList.toggle('open', open); e.preventDefault(); return; }
   if (!t.closest('.help-bubble')) closeBubbles();
   const nav = t.closest('[data-nav]');
   if (nav) {
