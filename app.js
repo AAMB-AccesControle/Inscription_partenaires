@@ -6,7 +6,7 @@
 'use strict';
 
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxrBpkvroCmgWB-bK0Kt6ZEeNgTUjVcVZMyH8OtTCDsrXIw8PJhrfCgoZWkMoJZ7aM/exec';
-const APP_VERSION = '1.1';
+const APP_VERSION = '1.2';
 const CONFIG_CACHE_KEY = 'aamb_partenaire_config_v1';
 const CONFIG_TIMEOUT_MS = 8000;
 
@@ -85,9 +85,9 @@ function buildModel() {
   S.steps = []; S.questions = {};
   let step = null, block = null;
   S.config.rows.forEach(r => {
-    if (r.type === 'A') { step = { title: r.q, blocks: [] }; S.steps.push(step); block = null; return; }
+    if (r.type === 'A') { step = { title: r.q, info: r.info || '', blocks: [] }; S.steps.push(step); block = null; return; }
     if (!step) { step = { title: 'Informations', blocks: [] }; S.steps.push(step); }
-    if (r.type === 'B' || !block) { block = { title: r.type === 'B' ? r.q : '', items: [] }; step.blocks.push(block); if (r.type === 'B') return; }
+    if (r.type === 'B' || !block) { block = { title: r.type === 'B' ? r.q : '', info: r.type === 'B' ? (r.info || '') : '', items: [] }; step.blocks.push(block); if (r.type === 'B') return; }
     r.stepTitle = step.title; r.blockTitle = block.title;
     block.items.push(r);
     if (r.id) S.questions[r.id] = r;
@@ -133,8 +133,24 @@ function isVisible(row, values) {
   if (target && !isVisible(target, values)) return false;
   const v = values[row.condId];
   const expected = String(row.condVal || '').trim().toLowerCase();
-  if (target && target.type === '8') return String(v || '').split(',').map(s => s.trim().toLowerCase()).includes(expected);
+  if (target && target.type === '8') return parseChoices(target, v).map(s => s.toLowerCase()).includes(expected);
   return String(v == null ? '' : v).trim().toLowerCase() === expected;
+}
+
+/* Cases cochées enregistrées sous la forme « A, B, C ». Un libellé peut
+   lui-même contenir une virgule : on reconnaît donc les libellés connus. */
+function parseChoices(row, raw) {
+  let rest = ', ' + String(raw || '').trim() + ', ';
+  const found = [];
+  (row.options || []).slice().sort((a, b) => b.label.length - a.label.length).forEach(o => {
+    const token = ', ' + o.label + ', ';
+    const i = rest.indexOf(token);
+    if (i >= 0) { found.push(o.label); rest = rest.slice(0, i) + ', ' + rest.slice(i + token.length); }
+  });
+  // valeurs inconnues (option supprimée depuis) : conservées telles quelles
+  rest.split(',').map(s => s.trim()).filter(Boolean).forEach(s => found.push(s));
+  const order = (row.options || []).map(o => o.label);
+  return found.sort((a, b) => (order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999));
 }
 
 function readValues() {
@@ -182,7 +198,7 @@ function computeLines(values) {
           break;
         }
         case '8': {
-          const chosen = String(raw || '').split(',').map(s => s.trim()).filter(Boolean);
+          const chosen = parseChoices(row, raw);
           display = chosen.join(', '); empty = !chosen.length;
           chosen.forEach(l => { const o = row.options.find(x => x.label === l); if (o) amount += o.price; });
           break;
@@ -255,11 +271,11 @@ function renderAll(keepValues) {
   S.steps.forEach((step, si) => {
     const sec = document.createElement('section');
     sec.className = 'section'; sec.dataset.step = si;
-    sec.innerHTML = `<h2 class="section-title">${esc(step.title)}</h2>`;
+    sec.innerHTML = `<h2 class="section-title">${esc(step.title)}${helpButton(step.info)}</h2>`;
     step.blocks.forEach(block => {
       const box = document.createElement('div');
       box.className = 'sub-section';
-      if (block.title) box.innerHTML = `<div class="sub-section-title">${esc(block.title)}</div>`;
+      if (block.title || block.info) box.innerHTML = `<div class="sub-section-title">${esc(block.title)}${helpButton(block.info)}</div>`;
       let grid = null;
       let cols = null, col = null;
       block.items.forEach(row => {
@@ -308,7 +324,33 @@ function navButtons(si) {
   d.innerHTML = prev + `<button type="button" class="btn-primary" data-nav="next">Continuer : ${esc(nextTitle)} →</button>`;
   return d;
 }
-function stripEmoji(s) { return String(s).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim(); }
+/* Bouton « ? » : affiche le texte de la convention dans une bulle */
+function helpButton(text) {
+  if (!text) return '';
+  return `<span class="help-wrap"><button type="button" class="help-btn" aria-label="Informations" aria-expanded="false">?</button><span class="help-bubble" role="tooltip" hidden>${richText(text)}</span></span>`;
+}
+/* Texte simple -> HTML lisible : paragraphes, listes « - », MAJUSCULES: en gras */
+function richText(t) {
+  const blocks = String(t || '').replace(/\r/g, '').split(/\n\s*\n/);
+  return blocks.map(b => {
+    const lines = b.split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return '';
+    // regroupe les lignes en paragraphes et listes à puces successifs
+    let html = '', para = [], list = [];
+    const flushP = () => { if (para.length) html += '<p>' + para.map(inline).join('<br>') + '</p>'; para = []; };
+    const flushL = () => { if (list.length) html += '<ul>' + list.map(l => '<li>' + inline(l) + '</li>').join('') + '</ul>'; list = []; };
+    lines.forEach(l => { if (/^[-•]\s/.test(l)) { flushP(); list.push(l.replace(/^[-•]\s*/, '')); } else { flushL(); para.push(l); } });
+    flushP(); flushL();
+    return html;
+  }).join('');
+}
+function inline(s) {
+  return esc(s).replace(/^([A-ZÀ-Ý0-9'’ \/&-]{3,}\s?:)/, '<strong>$1</strong>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}
+function closeBubbles(except) {
+  $$('.help-bubble').forEach(b => { if (b !== except) { b.hidden = true; const btn = b.previousElementSibling; if (btn) btn.setAttribute('aria-expanded', 'false'); } });
+}
+function stripEmoji(s) { return String(s).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2139}\u{FE0F}\u{200D}]/gu, '').trim(); }
 
 function renderRow(row) {
   const t = row.type;
@@ -321,6 +363,10 @@ function renderRow(row) {
   const priceTag = `<span class="price-display" data-price-for="${esc(row.id || '')}"></span>`;
   const id = row.id, fid = 'f_' + cssId(id || '');
   switch (t) {
+    case 'F':
+      wrap.className = 'reading';
+      wrap.innerHTML = richText(row.q);
+      return wrap;
     case 'C':
       wrap.className = row.style === 'titre' ? 'info-title' : 'price-info';
       wrap.innerHTML = esc(row.q).replace(/\n/g, '<br>');
@@ -414,7 +460,7 @@ function writeValues(values) {
     if (v === undefined || v === null) return;
     if (row.type === '7') { $$(`input[name="${id}"]`).forEach(r => { r.checked = r.value === String(v); }); }
     else if (row.type === '8') {
-      const chosen = String(v).split(',').map(s => s.trim());
+      const chosen = parseChoices(row, v);
       $$(`input[data-group="${id}"]`).forEach(c => { c.checked = chosen.includes(c.value); });
     } else {
       const el = $(`[name="${id}"]`); if (!el) return;
@@ -496,7 +542,7 @@ function validateStep(i) {
     const v = values[row.id];
     let msg = '';
     if (row.req) {
-      if (row.type === '9' ? (v === '' || v === undefined) : row.type === '5' || row.type === '10' ? false : !v) msg = row.type === '8' ? 'Cochez au moins une case.' : 'Ce champ est obligatoire.';
+      if (row.type === '9' ? (v === '' || v === undefined) : row.type === '5' || row.type === '10' ? false : !v) msg = row.type === '8' ? (row.options.length === 1 ? 'Cochez cette case pour continuer.' : 'Cochez au moins une case.') : 'Ce champ est obligatoire.';
     }
     if (!msg && v && row.type === '3' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) msg = 'Adresse email invalide.';
     if (!msg && v && row.type === '9' && !/^[\d\s.,€]+$/.test(v)) msg = 'Indiquez un montant en chiffres (ex. 500 ou 1 250,50).';
@@ -730,6 +776,9 @@ async function start() {
 /* délégation d'événements : un seul écouteur pour tout le formulaire */
 document.addEventListener('click', e => {
   const t = e.target;
+  const hb = t.closest('.help-btn');
+  if (hb) { const bub = hb.nextElementSibling; const open = bub.hidden; closeBubbles(bub); bub.hidden = !open; hb.setAttribute('aria-expanded', String(open)); e.preventDefault(); return; }
+  if (!t.closest('.help-bubble')) closeBubbles();
   const nav = t.closest('[data-nav]');
   if (nav) {
     if (nav.dataset.nav === 'next') { if (validateStep(S.current)) showStep(S.current + 1); }
@@ -744,6 +793,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => { if (e.target.closest('#partnerForm')) { const g = e.target.closest('.has-error'); if (g) { g.classList.remove('has-error'); const m = $('.error-msg', g); if (m) m.remove(); } refresh(); saveDraft(); } });
 document.addEventListener('change', e => { if (e.target.closest('#partnerForm')) { refresh(); saveDraft(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBubbles(); });
 document.addEventListener('DOMContentLoaded', start);
 
 if ('serviceWorker' in navigator) {

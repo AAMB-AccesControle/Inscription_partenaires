@@ -16,7 +16,7 @@ var CFG_CACHE_KEY = 'config_formulaire_v1';
 var CFG_NB_PROPOSITIONS = 25;
 
 var CFG_TYPES = [
-  'A - Nouvelle étape (page)', 'B - Titre de bloc', 'C - Texte d\'information', 'D - Sous-titre', 'E - Colonne (côte à côte)',
+  'A - Nouvelle étape (page)', 'B - Titre de bloc', 'C - Texte d\'information', 'D - Sous-titre', 'E - Colonne (côte à côte)', 'F - Paragraphe (texte à lire)',
   '1 - Champ libre', '2 - Texte long', '3 - Email', '4 - Téléphone', '5 - Nombre',
   '6 - Menu déroulant', '7 - Choix unique (boutons)', '8 - Cases à cocher',
   '9 - Montant libre (€)', '10 - Quantité payante', '11 - Liste de personnes'
@@ -83,6 +83,8 @@ function cfg_lireConfiguration_() {
     var code = typeLabel.split(' - ')[0].trim().toUpperCase();
     var row = { q: q, type: code === 'D' ? 'C' : code };
     if (code === 'D') row.style = 'titre';
+    var aide = String(r[CFG_COL.info - 1] || '').trim();
+    if (aide) row.info = aide;   // A et B : contenu de la bulle « ? »
     if (/^(1[01]?|[2-9])$/.test(code)) {
       var id = String(r[CFG_COL.id - 1]).trim();
       if (!id) { id = cfg_slug_(q); newIds.push({ line: i + 2, id: id }); }
@@ -194,7 +196,7 @@ function cfg_verifier() {
   if (cfg.rows.length && cfg.rows[0].type !== 'A') pb.push('La première ligne devrait être de type « A - Nouvelle étape (page) ».');
   cfg.rows.forEach(function (r, i) {
     var where = 'Ligne ' + (i + 2) + ' (« ' + (r.q || '').slice(0, 40) + ' ») : ';
-    if (!/^([ABCE]|1[01]?|[2-9])$/.test(r.type)) pb.push(where + 'type de réponse inconnu.');
+    if (!/^([ABCEF]|1[01]?|[2-9])$/.test(r.type)) pb.push(where + 'type de réponse inconnu.');
     if (!r.q && r.type !== 'C' && r.type !== 'E') pb.push(where + 'la question est vide.');
     if (/^[678]$/.test(r.type) && (!r.options || !r.options.length)) pb.push(where + 'aucune proposition de réponse (colonnes L et suivantes).');
     if (r.type === '10' && !r.price) pb.push(where + 'quantité payante sans prix unitaire (colonne D).');
@@ -241,6 +243,7 @@ function cfg_initialiser() {
     var code = r.type === 'C' && r.style === 'titre' ? 'D' : r.type;
     line[CFG_COL.q - 1] = r.q;
     line[CFG_COL.type - 1] = typeLabel[code] || code;
+    line[CFG_COL.info - 1] = r.info || '';
     if (r.id) {
       line[CFG_COL.req - 1] = r.req ? 'Oui' : 'Non';
       line[CFG_COL.price - 1] = r.price || '';
@@ -378,6 +381,7 @@ function cfg_creerAide_(ss) {
     ['B - Titre de bloc', 'Commence un encadré dans la page, avec ce titre.'],
     ['C - Texte d\'information', 'Affiche un encadré jaune d\'information (pas de réponse).'],
     ['D - Sous-titre', 'Affiche un petit titre en gras (pas de réponse).'],
+    ['F - Paragraphe (texte à lire)', 'Texte simple à lire (règlement, informations). Une ligne vide = nouveau paragraphe ; une ligne commençant par « - » = liste à puces ; « MOT : » en début de ligne s\'affiche en gras. Une étape (A) ne contenant que des paragraphes forme une page de lecture.'],
     ['E - Colonne (côte à côte)', 'Commence une colonne dans le bloc : les questions qui suivent s\'affichent dans cette colonne, à côté de la colonne précédente (ex. mercredi à gauche, jeudi à droite). Le texte devient le titre de la colonne. Le bloc suivant (B) termine les colonnes.'],
     ['1 - Champ libre', 'Texte court (nom, ville…).'],
     ['2 - Texte long', 'Texte sur plusieurs lignes (adresse…).'],
@@ -391,6 +395,7 @@ function cfg_creerAide_(ss) {
     ['11 - Liste de personnes', 'Bloc « NOM / Téléphone / Email » répétable. « Quantité max » = nombre de personnes maximum.'],
     ['', ''],
     ['COLONNES', ''],
+    ['Bulle « ? »', 'Sur une ligne A (étape) ou B (bloc), le texte de la colonne « Texte d\'aide » s\'affiche dans une bulle quand on clique sur le « ? » à droite du titre. Mêmes règles de mise en forme que les paragraphes.'],
     ['Obligatoire', 'Oui = impossible de passer à l\'étape suivante sans répondre.'],
     ['Prix', 'Toujours un nombre (36 ou 36,50), sans écrire « € ». Le format euro s\'affiche tout seul. Les prix servent au total affiché, au récapitulatif et aux bons de commande.'],
     ['Visible seulement si…', 'Permet d\'afficher une question seulement selon une réponse précédente. Ex. : « Quel montant ? » visible si cocktailParticipation a pour réponse Oui.'],
