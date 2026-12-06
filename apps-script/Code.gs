@@ -217,6 +217,7 @@ function sendConfirmationEmail(data) {
             '<strong>BON DE COMMANDE PDF CI-JOINT' + (isUpdate ? ' (VERSION COMPLÈTE MISE À JOUR)' : '') + ', SIGNÉ ET CACHETÉ</strong>, à l\'adresse :<br>' +
             '<a href="mailto:' + esc(contact) + '" style="color:#c0392b;font-size:18px;">' + esc(contact) + '</a></p>' +
           '</div>' +
+          (P.mentionPaiement ? '<div style="background:#fff8e1;border:1px solid #f5d76e;border-radius:8px;padding:14px 16px;margin:0 0 22px 0;color:#6d5200;font-size:15px;font-weight:600;text-align:center;">💶 ' + esc(P.mentionPaiement) + '</div>' : '') +
           '<div style="text-align:center;margin:0 0 26px;padding:22px;background:#eaf3f7;border-radius:8px;border:2px solid #0a4c6a;">' +
             '<p style="margin:0 0 14px;color:#0a4c6a;font-size:16px;font-weight:600;">Vous souhaitez modifier vos réponses ?</p>' +
             '<a href="' + editLink + '" style="background:#0a4c6a;color:#fff;padding:13px 28px;text-decoration:none;border-radius:8px;font-weight:600;display:inline-block;font-size:16px;">✏️ Modifier mon formulaire</a>' +

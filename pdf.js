@@ -160,6 +160,18 @@
     return y + 34;
   }
 
+  function mention(doc, y, ctx, logo, title) {
+    const txt = clean(ctx.params.mentionPaiement || '');
+    if (!txt) return y;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
+    const lines = doc.splitTextToSize(txt, W - 2 * M - 8);
+    const h = lines.length * 4 + 5;
+    if (y + h > BOTTOM) { doc.addPage(); y = header(doc, ctx, title, logo); }
+    color(doc, [253, 236, 234], 'fill'); doc.roundedRect(M, y, W - 2 * M, h, 1.5, 1.5, 'F');
+    color(doc, RED); doc.text(lines, M + 4, y + 5.2);
+    return y + h + 2;
+  }
+
   function clientItems(ctx, lines) {
     const first = lines.length ? lines[0].step : null;
     return lines.filter(l => l.step === first && l.row.bc && l.visible && !l.empty);
@@ -177,11 +189,12 @@
       if (l.step === first || !l.row.bc || !l.visible) return;
       if (l.empty && !l.amount) return;
       if (l.step !== group) { group = l.step; rows.push({ group: l.step }); }
-      rows.push({ cells: [l.label, l.row.type === '9' ? '' : l.display, l.priced ? money(l.amount) : ''] });
+      rows.push({ negative: l.amount < 0, cells: [l.label, l.row.type === '9' ? '' : l.display, l.priced ? money(l.amount) : ''] });
     });
     const cols = [{ title: 'Désignation', w: 62, bold: true }, { title: 'Détail', w: W - 2 * M - 62 - 32 }, { title: 'Montant TTC', w: 32, align: 'right', price: true, bold: true }];
     y = table(doc, ctx, y, cols, rows, logo, title);
     y = totalBand(doc, y + 2, 'MONTANT TOTAL TTC', money(ctx.total), ctx, logo, title);
+    y = mention(doc, y, ctx, logo, title);
     cachet(doc, y + 2, ctx, logo, title);
     footers(doc, ctx);
     return output(doc);

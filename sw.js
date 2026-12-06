@@ -2,7 +2,7 @@
    servie en priorité ; la copie locale ne sert qu'en cas de coupure.
    (L'ancienne version servait la copie locale en priorité et ne se
    mettait jamais à jour.) */
-const CACHE_NAME = 'partenaire-aamb-v1.0';
+const CACHE_NAME = 'partenaire-aamb-v1.1';
 const FILES = ['./', './index.html', './app.js', './pdf.js', './config-defaut.js', './jspdf.umd.min.js', './logo-aamb.png', './manifest.json'];
 
 self.addEventListener('install', event => {

@@ -16,7 +16,7 @@ var CFG_CACHE_KEY = 'config_formulaire_v1';
 var CFG_NB_PROPOSITIONS = 25;
 
 var CFG_TYPES = [
-  'A - Nouvelle étape (page)', 'B - Titre de bloc', 'C - Texte d\'information', 'D - Sous-titre',
+  'A - Nouvelle étape (page)', 'B - Titre de bloc', 'C - Texte d\'information', 'D - Sous-titre', 'E - Colonne (côte à côte)',
   '1 - Champ libre', '2 - Texte long', '3 - Email', '4 - Téléphone', '5 - Nombre',
   '6 - Menu déroulant', '7 - Choix unique (boutons)', '8 - Cases à cocher',
   '9 - Montant libre (€)', '10 - Quantité payante', '11 - Liste de personnes'
@@ -31,12 +31,17 @@ var CFG_PARAMS = [
   ['sousTitre', 'Sous-titre du formulaire'],
   ['nomEvenement', 'Nom de l\'événement (bon de commande)'],
   ['lieuDates', 'Lieu et dates (bon de commande)'],
+  ['adresseLieu', 'Adresse du lieu (affichée en haut du formulaire)'],
   ['association', 'Nom de l\'association (pied du bon de commande)'],
   ['emailContact', 'Email de contact affiché'],
   ['repasInclusMercredi', 'Repas inclus par emplacement - mercredi midi'],
   ['repasInclusJeudi', 'Repas inclus par emplacement - jeudi midi'],
   ['galaInclus', 'Soirées de gala incluses par emplacement'],
   ['prixDocsSansStand', 'Documents publicitaires : prix SANS emplacement (€)'],
+  ['remiseAnticipee', 'Remise pour inscription anticipée (€) - 0 = pas de remise'],
+  ['dateLimiteRemise', 'Remise accordée pour une inscription AVANT le (date)'],
+  ['libelleRemise', 'Libellé de la remise (récap et bon de commande)'],
+  ['mentionPaiement', 'Mention de paiement (bon de commande et email)'],
   ['texteCachet', 'Texte de la case cachet (bon de commande)']
 ];
 
@@ -110,7 +115,8 @@ function cfg_lireConfiguration_() {
   if (sp && sp.getLastRow() > 1) {
     sp.getRange(2, 1, sp.getLastRow() - 1, 3).getValues().forEach(function (p) {
       var key = String(p[2]).trim(); if (!key) return;
-      params[key] = typeof p[1] === 'number' ? p[1] : String(p[1]);
+      params[key] = typeof p[1] === 'number' ? p[1]
+        : (p[1] instanceof Date ? Utilities.formatDate(p[1], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(p[1]));
     });
   }
   var cfg = { params: params, rows: rows };
@@ -168,8 +174,8 @@ function cfg_verifier() {
   if (cfg.rows.length && cfg.rows[0].type !== 'A') pb.push('La première ligne devrait être de type « A - Nouvelle étape (page) ».');
   cfg.rows.forEach(function (r, i) {
     var where = 'Ligne ' + (i + 2) + ' (« ' + (r.q || '').slice(0, 40) + ' ») : ';
-    if (!/^([ABC]|1[01]?|[2-9])$/.test(r.type)) pb.push(where + 'type de réponse inconnu.');
-    if (!r.q && r.type !== 'C') pb.push(where + 'la question est vide.');
+    if (!/^([ABCE]|1[01]?|[2-9])$/.test(r.type)) pb.push(where + 'type de réponse inconnu.');
+    if (!r.q && r.type !== 'C' && r.type !== 'E') pb.push(where + 'la question est vide.');
     if (/^[678]$/.test(r.type) && (!r.options || !r.options.length)) pb.push(where + 'aucune proposition de réponse (colonnes L et suivantes).');
     if (r.type === '10' && !r.price) pb.push(where + 'quantité payante sans prix unitaire (colonne D).');
     if (r.condId && !ids[r.condId]) pb.push(where + 'la condition renvoie à un identifiant inexistant : ' + r.condId);
@@ -188,11 +194,15 @@ function cfg_initialiser() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var ui = SpreadsheetApp.getUi();
   var sh = ss.getSheetByName(CFG_SHEET);
+  var remplacerParams = false;
   if (sh && sh.getLastRow() > 1) {
     var rep = ui.alert('La feuille « Configuration » contient déjà des questions.',
       'Voulez-vous la REMPLACER par les questions d\'origine du formulaire ? (une copie de l\'actuelle sera conservée)', ui.ButtonSet.YES_NO);
     if (rep !== ui.Button.YES) return;
-    sh.copyTo(ss).setName(CFG_SHEET + ' (copie ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd-MM-yyyy HH:mm') + ')');
+    var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd-MM-yyyy HH:mm');
+    sh.copyTo(ss).setName(CFG_SHEET + ' (copie ' + stamp + ')');
+    var spOld = ss.getSheetByName(CFG_PARAMS_SHEET);
+    if (spOld) { spOld.copyTo(ss).setName(CFG_PARAMS_SHEET + ' (copie ' + stamp + ')'); remplacerParams = true; }
     sh.clear(); sh.clearConditionalFormatRules(); sh.getDataRange().clearDataValidations();
   }
   if (!sh) sh = ss.insertSheet(CFG_SHEET, 0);
@@ -231,7 +241,7 @@ function cfg_initialiser() {
   for (var c = 0; c < CFG_NB_PROPOSITIONS; c++) sh.getRange(2, CFG_COL.opt + 1 + 2 * c, 500, 1).setNumberFormat('#,##0.00 €');
   sh.getRange(2, 1, values.length, nbCols).setValues(values);
   cfg_miseEnForme_(sh, nbCols);
-  cfg_creerParametres_(ss);
+  cfg_creerParametres_(ss, remplacerParams);
   cfg_creerAide_(ss);
 
   // Publication automatique à chaque modification
@@ -309,19 +319,21 @@ function cfg_appliquerCouleurs(sh) {
   sh.setConditionalFormatRules([
     rule('=LEFT($B2,2)="A "', '#0a4c6a', '#ffffff', true),
     rule('=LEFT($B2,2)="B "', '#d6e6ee', '#0a4c6a', true),
-    rule('=OR(LEFT($B2,2)="C ",LEFT($B2,2)="D ")', '#fff8e1', '#6d5200', false)
+    rule('=OR(LEFT($B2,2)="C ",LEFT($B2,2)="D ")', '#fff8e1', '#6d5200', false),
+    rule('=LEFT($B2,2)="E "', '#eaf5e6', '#2c5520', true)
   ]);
 }
 
-function cfg_creerParametres_(ss) {
+function cfg_creerParametres_(ss, remplacer) {
   var sp = ss.getSheetByName(CFG_PARAMS_SHEET);
   if (!sp) sp = ss.insertSheet(CFG_PARAMS_SHEET, 1);
   var existants = {};
-  if (sp.getLastRow() > 1) sp.getRange(2, 1, sp.getLastRow() - 1, 3).getValues().forEach(function (r) { if (r[2]) existants[r[2]] = r[1]; });
+  if (!remplacer && sp.getLastRow() > 1) sp.getRange(2, 1, sp.getLastRow() - 1, 3).getValues().forEach(function (r) { if (r[2]) existants[r[2]] = r[1]; });
   sp.clear();
   sp.getRange(1, 1, 1, 3).setValues([['Paramètre', 'Valeur', 'Clé (ne pas modifier)']])
     .setBackground('#0a4c6a').setFontColor('#ffffff').setFontWeight('bold');
   var rows = CFG_PARAMS.map(function (p) { return [p[1], existants[p[0]] !== undefined ? existants[p[0]] : CFG_DEFAUT.params[p[0]], p[0]]; });
+  sp.getRange(2, 2, rows.length, 1).setNumberFormat('@');   // la date limite reste lisible (2027-05-01)
   sp.getRange(2, 1, rows.length, 3).setValues(rows);
   sp.setColumnWidth(1, 380); sp.setColumnWidth(2, 420); sp.setColumnWidth(3, 170);
   sp.getRange(2, 3, rows.length, 1).setFontColor('#7f8c8d').setFontFamily('Consolas');
@@ -344,6 +356,7 @@ function cfg_creerAide_(ss) {
     ['B - Titre de bloc', 'Commence un encadré dans la page, avec ce titre.'],
     ['C - Texte d\'information', 'Affiche un encadré jaune d\'information (pas de réponse).'],
     ['D - Sous-titre', 'Affiche un petit titre en gras (pas de réponse).'],
+    ['E - Colonne (côte à côte)', 'Commence une colonne dans le bloc : les questions qui suivent s\'affichent dans cette colonne, à côté de la colonne précédente (ex. mercredi à gauche, jeudi à droite). Le texte devient le titre de la colonne. Le bloc suivant (B) termine les colonnes.'],
     ['1 - Champ libre', 'Texte court (nom, ville…).'],
     ['2 - Texte long', 'Texte sur plusieurs lignes (adresse…).'],
     ['3 - Email / 4 - Téléphone', 'Comme un champ libre, avec contrôle du format pour l\'email.'],
@@ -367,12 +380,13 @@ function cfg_creerAide_(ss) {
     ['boothSpaces', 'Nombre d\'emplacements = premier nombre écrit dans la proposition choisie (« 2 emplacements… » = 2). Il détermine les repas et soirées inclus (feuille Paramètres).'],
     ['wedIncludedMeals / thuIncludedMeals / galaFreeEntries', 'Maximum = nombre d\'emplacements × valeur de la feuille Paramètres.'],
     ['adDocuments', 'Sans emplacement, le prix de la réponse payante est remplacé par « Documents publicitaires : prix SANS emplacement » (Paramètres).'],
+    ['Remise anticipée', 'Feuille Paramètres : si la date de PREMIÈRE inscription est antérieure à la date limite, la remise est déduite du total (jamais plus que le total). Mettre 0 pour la supprimer.'],
     ['', ''],
     ['Attention', 'Supprimer une question ne supprime pas sa colonne dans la feuille des réponses (les anciennes réponses sont conservées). Une nouvelle question crée automatiquement sa colonne au premier envoi.']
   ];
   sa.getRange(1, 1, t.length, 2).setValues(t).setWrap(true).setVerticalAlignment('top');
   sa.setColumnWidth(1, 300); sa.setColumnWidth(2, 720);
   sa.getRange(1, 1).setFontSize(14).setFontWeight('bold').setFontColor('#0a4c6a');
-  [6, 22, 30].forEach(function (r) { sa.getRange(r, 1, 1, 2).setBackground('#0a4c6a').setFontColor('#ffffff').setFontWeight('bold'); });
+  t.map(function (l, i) { return /^[A-ZÈÉ ]{6,}$/.test(l[0]) ? i + 1 : 0; }).filter(Boolean).forEach(function (r) { sa.getRange(r, 1, 1, 2).setBackground('#0a4c6a').setFontColor('#ffffff').setFontWeight('bold'); });
   sa.getRange(3, 1, t.length - 2, 1).setFontWeight('bold');
 }

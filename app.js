@@ -6,7 +6,7 @@
 'use strict';
 
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxrBpkvroCmgWB-bK0Kt6ZEeNgTUjVcVZMyH8OtTCDsrXIw8PJhrfCgoZWkMoJZ7aM/exec';
-const APP_VERSION = '1.0';
+const APP_VERSION = '1.1';
 const CONFIG_CACHE_KEY = 'aamb_partenaire_config_v1';
 const CONFIG_TIMEOUT_MS = 8000;
 
@@ -213,8 +213,28 @@ function computeLines(values) {
       label: row.short || row.q, step: row.stepTitle, block: row.blockTitle,
       priced: row.type === '9' || row.type === '10' || (['6', '7', '8'].includes(row.type) && (row.options.some(o => o.price > 0) || row.id === 'adDocuments')) });
   });
+  // Remise pour inscription anticipée (feuille Paramètres)
+  const p = S.config.params, remise = parseAmount(p.remiseAnticipee), limite = parseDate(p.dateLimiteRemise);
+  const sousTotal = totalOf(lines);
+  if (remise > 0 && limite && sousTotal > 0 && (S.inscriptionDate || new Date()) < limite) {
+    const label = p.libelleRemise || 'Remise inscription anticipée';
+    lines.push({ id: 'remiseAnticipee', row: { type: 'R', bc: true, q: label, short: label, options: [] }, visible: true,
+      display: 'Inscription avant le ' + formatDateFr(limite), amount: -Math.min(remise, sousTotal), empty: false,
+      label, step: '🎁 Remise', block: '', priced: true });
+  }
   return lines;
 }
+function parseDate(v) {
+  if (!v) return null;
+  const s = String(v).trim();
+  if (/^\d{4}-\d{2}-\d{2}T/.test(s)) { const d = new Date(s); if (!isNaN(d)) return d; }   // date et heure complètes
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+  const d = new Date(s); return isNaN(d) ? null : d;
+}
+const formatDateFr = d => ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
 const DYNAMIC_MAX_IDS = ['wedIncludedMeals', 'thuIncludedMeals', 'galaFreeEntries'];
 const usesSelect = row => row.type === '10' || (row.type === '5' && (row.max != null || DYNAMIC_MAX_IDS.includes(row.id)));
 const totalOf = lines => lines.reduce((s, l) => s + (l.visible ? l.amount : 0), 0);
@@ -227,6 +247,7 @@ function renderAll(keepValues) {
   document.title = 'Formulaire Partenaire - ' + p.titre;
   $('#evtTitle').textContent = p.titre;
   $('#evtSubtitle').textContent = p.sousTitre;
+  $('#evtPlace').textContent = [p.lieuDates, p.adresseLieu].filter(Boolean).join(' — ');
   $('#footerContact').innerHTML = 'Une question ? <a href="mailto:' + esc(p.emailContact) + '">' + esc(p.emailContact) + '</a>';
 
   const host = $('#steps');
@@ -240,9 +261,18 @@ function renderAll(keepValues) {
       box.className = 'sub-section';
       if (block.title) box.innerHTML = `<div class="sub-section-title">${esc(block.title)}</div>`;
       let grid = null;
+      let cols = null, col = null;
       block.items.forEach(row => {
+        if (row.type === 'E') {   // « E - Colonne » : les questions suivantes s'affichent côte à côte
+          if (!cols) { cols = document.createElement('div'); cols.className = 'columns'; box.appendChild(cols); }
+          col = document.createElement('div'); col.className = 'column';
+          if (row.q) col.innerHTML = `<div class="column-title">${esc(row.q)}</div>`;
+          cols.appendChild(col); grid = null;
+          return;
+        }
         const el = renderRow(row);
         if (!el) return;
+        if (col) { col.appendChild(el); return; }
         const inline = ['1', '3', '4', '5'].includes(row.type) && !row.info;
         if (inline) {
           if (!grid) { grid = document.createElement('div'); grid.className = 'inline-fields'; box.appendChild(grid); }
@@ -546,12 +576,9 @@ function buildPayload(values, lines, total) {
   lines.forEach(l => { if (!l.visible) { if (l.row.type === '11') return; data[l.id] = ''; } });
   // Montants normalisés (nombres) pour le Google Sheet
   lines.forEach(l => { if (l.row.type === '9' && l.visible && data[l.id] !== '') data[l.id] = parseAmount(data[l.id]); });
-  // Compatibilité v0.93 : une colonne par case cochée
-  Object.keys(LEGACY_CHECKBOX).forEach(g => {
-    if (!(g in values)) return;
-    const chosen = String(values[g] || '').split(',').map(s => s.trim());
-    Object.keys(LEGACY_CHECKBOX[g]).forEach(k => { data[g + '_' + k] = chosen.includes(LEGACY_CHECKBOX[g][k]) ? 'Oui' : ''; });
-  });
+  const remise = lines.find(l => l.id === 'remiseAnticipee');
+  data.remiseAnticipee = remise ? -remise.amount : 0;
+  data.dateInscription = (S.inscriptionDate || new Date()).toISOString();
   data.montantTotal = Math.round(total * 100) / 100;
   data.configVersion = S.config.version || '';
   data.appVersion = APP_VERSION;
@@ -590,7 +617,7 @@ async function submitForm() {
       e: stripEmoji(r.step), b: r.block, l: r.label, v: r.visible ? r.display : '(supprimé)',
       m: r.priced && r.visible ? Math.round(r.amount * 100) / 100 : null, c: !!r.changed, a: r.changed ? r.before : ''
     }));
-    data.params = { titre: S.config.params.titre, nomEvenement: S.config.params.nomEvenement, lieuDates: S.config.params.lieuDates, emailContact: S.config.params.emailContact };
+    data.params = { titre: S.config.params.titre, nomEvenement: S.config.params.nomEvenement, lieuDates: S.config.params.lieuDates, emailContact: S.config.params.emailContact, mentionPaiement: S.config.params.mentionPaiement || '' };
     btn.textContent = 'Envoi en cours...';
     await sendToScript(data);
     try { window.localStorage.removeItem('aamb_partenaire_brouillon'); } catch (e) { /* ignore */ }
@@ -645,6 +672,8 @@ async function loadRecord(token) {
     upgradeLegacy(data);
     Object.keys(data).forEach(k => { if (typeof data[k] === 'number') data[k] = String(data[k]); });
     S.editToken = token;
+    // La remise anticipée dépend de la date de la PREMIÈRE inscription
+    S.inscriptionDate = parseDate(data.dateInscription) || parseDate(data.timestamp) || null;
     renderAll(data);
     S.original = readValues();
     S.originalLines = computeLines(S.original);

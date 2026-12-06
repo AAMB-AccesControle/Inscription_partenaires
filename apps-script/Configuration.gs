@@ -16,7 +16,7 @@ var CFG_CACHE_KEY = 'config_formulaire_v1';
 var CFG_NB_PROPOSITIONS = 25;
 
 var CFG_TYPES = [
-  'A - Nouvelle étape (page)', 'B - Titre de bloc', 'C - Texte d\'information', 'D - Sous-titre',
+  'A - Nouvelle étape (page)', 'B - Titre de bloc', 'C - Texte d\'information', 'D - Sous-titre', 'E - Colonne (côte à côte)',
   '1 - Champ libre', '2 - Texte long', '3 - Email', '4 - Téléphone', '5 - Nombre',
   '6 - Menu déroulant', '7 - Choix unique (boutons)', '8 - Cases à cocher',
   '9 - Montant libre (€)', '10 - Quantité payante', '11 - Liste de personnes'
@@ -31,30 +31,40 @@ var CFG_PARAMS = [
   ['sousTitre', 'Sous-titre du formulaire'],
   ['nomEvenement', 'Nom de l\'événement (bon de commande)'],
   ['lieuDates', 'Lieu et dates (bon de commande)'],
+  ['adresseLieu', 'Adresse du lieu (affichée en haut du formulaire)'],
   ['association', 'Nom de l\'association (pied du bon de commande)'],
   ['emailContact', 'Email de contact affiché'],
   ['repasInclusMercredi', 'Repas inclus par emplacement - mercredi midi'],
   ['repasInclusJeudi', 'Repas inclus par emplacement - jeudi midi'],
   ['galaInclus', 'Soirées de gala incluses par emplacement'],
   ['prixDocsSansStand', 'Documents publicitaires : prix SANS emplacement (€)'],
+  ['remiseAnticipee', 'Remise pour inscription anticipée (€) - 0 = pas de remise'],
+  ['dateLimiteRemise', 'Remise accordée pour une inscription AVANT le (date)'],
+  ['libelleRemise', 'Libellé de la remise (récap et bon de commande)'],
+  ['mentionPaiement', 'Mention de paiement (bon de commande et email)'],
   ['texteCachet', 'Texte de la case cachet (bon de commande)']
 ];
 
 /* Questions actuelles du formulaire (copie de config-defaut.js) :
    utilisées UNE SEULE FOIS pour remplir la feuille « Configuration ». */
 var CFG_DEFAUT = {
- "version": "defaut-v1",
+ "version": "defaut-2027",
  "params": {
-  "titre": "AAMB - JTB 2026 - Besançon",
+  "titre": "AAMB - JTB 2027 - Toulouse",
   "sousTitre": "Formulaire d'Inscription Partenaire/Exposant",
-  "nomEvenement": "AAMB - Journées Techniques Biomédicales 2026",
-  "lieuDates": "Besançon - 17, 18 et 19 novembre 2026",
+  "nomEvenement": "AAMB - 45èmes Journées Techniques Biomédicales",
+  "lieuDates": "Toulouse (Labège) - Diagora - 17 et 18 novembre 2027",
+  "adresseLieu": "Diagora, Parc des Expositions et des Congrès - 150 rue Pierre-Gilles de Gennes - 31670 Labège",
   "association": "AAMB - Association des Agents de Maintenance Biomédicale",
   "emailContact": "jtb.partenaire@aamb.asso.fr",
   "repasInclusMercredi": 2,
   "repasInclusJeudi": 2,
   "galaInclus": 1,
   "prixDocsSansStand": 500,
+  "remiseAnticipee": 200,
+  "dateLimiteRemise": "2027-05-01",
+  "libelleRemise": "Remise inscription avant le 1er mai 2027",
+  "mentionPaiement": "Pour l'enregistrement de votre inscription, merci d'effectuer un premier versement de 500,00 € TTC dans les 15 jours suivant l'inscription (virement à privilégier).",
   "texteCachet": "Cachet de l'entreprise (à apposer et signer)"
  },
  "rows": [
@@ -79,23 +89,36 @@ var CFG_DEFAUT = {
    "id": "quality",
    "q": "Qualité",
    "req": true,
+   "short": "Qualité",
    "options": [
     {
-     "label": "Autre"
+     "label": "Fabricant/Constructeur"
     },
     {
      "label": "Distributeur"
     },
     {
-     "label": "Fabricant/Constructeur"
+     "label": "Maintenance"
     },
     {
-     "label": "Maintenance & Contrôle"
+     "label": "Contrôle"
     },
     {
      "label": "Service"
+    },
+    {
+     "label": "Autres"
     }
    ]
+  },
+  {
+   "type": "1",
+   "id": "qualityOther",
+   "q": "Si autres, merci de préciser",
+   "req": true,
+   "short": "Qualité (autres)",
+   "condId": "quality",
+   "condVal": "Autres"
   },
   {
    "type": "8",
@@ -105,66 +128,78 @@ var CFG_DEFAUT = {
    "short": "Secteurs d'activités",
    "options": [
     {
-     "label": "Accessoires/Câbles/Consommables/Etiquetage"
-    },
-    {
-     "label": "Appareils de mesures"
-    },
-    {
-     "label": "Batterie"
-    },
-    {
-     "label": "Bras/Table opératoire/Scialytique"
-    },
-    {
-     "label": "Désinfection/Stérilisation"
-    },
-    {
      "label": "Endoscopie"
-    },
-    {
-     "label": "Exploration fonctionnelle"
-    },
-    {
-     "label": "Humanitaire"
-    },
-    {
-     "label": "Imagerie Médicale"
-    },
-    {
-     "label": "Instrumentation de chirurgie"
-    },
-    {
-     "label": "Laboratoire"
-    },
-    {
-     "label": "Maintenances"
-    },
-    {
-     "label": "Métrologie"
-    },
-    {
-     "label": "Monitorage"
-    },
-    {
-     "label": "Odontologie"
-    },
-    {
-     "label": "Optique/lampes"
     },
     {
      "label": "Perfusion"
     },
     {
+     "label": "Ventilation"
+    },
+    {
      "label": "Réchauffement patient"
     },
     {
-     "label": "Ventilation"
+     "label": "Imagerie Médicale"
+    },
+    {
+     "label": "Désinfection/Stérilisation"
+    },
+    {
+     "label": "Exploration Fonctionnelle"
+    },
+    {
+     "label": "Laboratoire"
+    },
+    {
+     "label": "Métrologie"
+    },
+    {
+     "label": "Batterie"
+    },
+    {
+     "label": "Odontologie"
+    },
+    {
+     "label": "Optiques/Lampes"
+    },
+    {
+     "label": "Accessoires/Câbles/Consommables/Étiquetage"
+    },
+    {
+     "label": "Monitorage"
+    },
+    {
+     "label": "Instrumentation de chirurgie"
+    },
+    {
+     "label": "Appareils de mesures"
+    },
+    {
+     "label": "Humanitaire"
+    },
+    {
+     "label": "Maintenance"
+    },
+    {
+     "label": "Bras/Table opératoire/Scialytique"
+    },
+    {
+     "label": "Tous secteurs"
     },
     {
      "label": "Autres"
     }
    ]
+  },
+  {
+   "type": "1",
+   "id": "sectorOther",
+   "q": "Si autres, merci de préciser",
+   "req": true,
+   "short": "Secteurs (autres)",
+   "condId": "sector",
+   "condVal": "Autres"
   },
   {
    "type": "B",
@@ -173,7 +208,7 @@ var CFG_DEFAUT = {
   {
    "type": "1",
    "id": "decisionMakerName",
-   "q": "NOM et Prénom",
+   "q": "Prénom NOM",
    "req": true,
    "short": "Responsable",
    "bc": true
@@ -211,7 +246,7 @@ var CFG_DEFAUT = {
   {
    "type": "1",
    "id": "billingContactName",
-   "q": "NOM et Prénom",
+   "q": "Prénom NOM",
    "req": true,
    "short": "Référent facturation",
    "bc": true
@@ -226,13 +261,14 @@ var CFG_DEFAUT = {
   {
    "type": "3",
    "id": "billingContactEmail",
-   "q": "Adresse email",
+   "q": "Adresse email (comptabilité)",
    "req": true,
-   "short": "Email référent"
+   "short": "Email comptabilité",
+   "bc": true
   },
   {
    "type": "B",
-   "q": "Personnes représentant votre société durant les journées"
+   "q": "Représentants de votre société présents durant les journées"
   },
   {
    "type": "11",
@@ -240,6 +276,13 @@ var CFG_DEFAUT = {
    "q": "Représentants",
    "max": 10,
    "short": "Représentants"
+  },
+  {
+   "type": "2",
+   "id": "otherPeople",
+   "q": "Autres personnes présentes sur le stand",
+   "short": "Autres personnes sur le stand",
+   "info": "Prénom NOM, une personne par ligne."
   },
   {
    "type": "A",
@@ -251,7 +294,7 @@ var CFG_DEFAUT = {
   },
   {
    "type": "C",
-   "q": "1 emplacement 3x2 m incluant 2 repas mercredi midi et 2 repas jeudi midi ainsi qu'1 soirée de gala.\n2 emplacements 6x2 m incluant 4 repas mercredi midi et 4 repas jeudi midi ainsi que 2 soirées de gala."
+   "q": "Emplacement standard de 3 m de façade x 2 m de profondeur (6 m²), avec une table, deux chaises, l'accès WIFI et une alimentation électrique 230 V 10/16 A.\nChaque emplacement comprend 4 repas de midi (2 le mercredi, 2 le jeudi) et 1 soirée de gala. Vous pouvez prendre 2 emplacements accolés."
   },
   {
    "type": "6",
@@ -267,11 +310,11 @@ var CFG_DEFAUT = {
     },
     {
      "label": "1 emplacement 3x2m",
-     "price": 1800
+     "price": 1900
     },
     {
      "label": "2 emplacements 3x2m soit 6x2m",
-     "price": 3600
+     "price": 3800
     }
    ]
   },
@@ -285,6 +328,7 @@ var CFG_DEFAUT = {
    "q": "Envisagez-vous d'effectuer une livraison de matériel en amont du congrès ?",
    "req": true,
    "short": "Livraison en amont",
+   "info": "Les colis seront réceptionnés le lundi 15 novembre 2027 (8h00-12h00 et 14h00-17h00) et enlevés le vendredi 19 novembre dans la matinée. Ils devront porter l'étiquette d'adressage fournie.",
    "options": [
     {
      "label": "Oui"
@@ -297,18 +341,19 @@ var CFG_DEFAUT = {
   {
    "type": "6",
    "id": "setupTime",
-   "q": "A quelle heure envisagez-vous d'effectuer le montage du stand ?",
+   "q": "À quelle heure envisagez-vous d'effectuer le montage du stand ?",
    "req": true,
    "short": "Montage du stand",
+   "info": "Le démontage se fera le jeudi 18 novembre 2027 après la pause de mi-journée, à partir de 15h30, et devra être terminé avant 19h00.",
    "options": [
     {
      "label": "Non concerné"
     },
     {
-     "label": "Le mardi 17 novembre 2026 à partir de 15h00"
+     "label": "Le mardi 16 novembre 2027 de 15h00 à 18h00"
     },
     {
-     "label": "Le mercredi 18 novembre 2026, devant être terminé pour 10h00"
+     "label": "Le mercredi 17 novembre 2027 à partir de 8h00, devant être terminé pour 10h00"
     }
    ]
   },
@@ -318,7 +363,8 @@ var CFG_DEFAUT = {
    "q": "Combien de badges ?",
    "req": true,
    "max": 20,
-   "short": "Badges"
+   "short": "Badges",
+   "info": "Badges nominatifs obligatoires. Merci d'indiquer le nombre strictement nécessaire (visiteurs de courte durée limités à 2 personnes)."
   },
   {
    "type": "A",
@@ -326,7 +372,7 @@ var CFG_DEFAUT = {
   },
   {
    "type": "B",
-   "q": "Cocktail de Bienvenue"
+   "q": "Cocktail de Bienvenue (mercredi 17 novembre 2027)"
   },
   {
    "type": "7",
@@ -360,7 +406,7 @@ var CFG_DEFAUT = {
   {
    "type": "7",
    "id": "pauseParticipation",
-   "q": "Souhaitez-vous être associé au financement d'une pause ?",
+   "q": "Souhaitez-vous être associé au financement d'une des pauses ?",
    "req": true,
    "short": "Participation pause",
    "options": [
@@ -384,12 +430,12 @@ var CFG_DEFAUT = {
   },
   {
    "type": "B",
-   "q": "Soirée Terroir du Mercredi 18 novembre 2026"
+   "q": "Soirée Terroir du mercredi 17 novembre 2027"
   },
   {
    "type": "7",
    "id": "terroirParticipation",
-   "q": "Souhaitez-vous être associé au financement de la soirée terroir ?",
+   "q": "Souhaitez-vous être associé au financement de la soirée du terroir ?",
    "req": true,
    "short": "Participation soirée terroir",
    "options": [
@@ -413,7 +459,7 @@ var CFG_DEFAUT = {
   },
   {
    "type": "B",
-   "q": "Soirée de Gala du Jeudi 19 novembre 2026"
+   "q": "Soirée de Gala du jeudi 18 novembre 2027"
   },
   {
    "type": "7",
@@ -442,43 +488,15 @@ var CFG_DEFAUT = {
   },
   {
    "type": "B",
-   "q": "Frais Étudiants"
-  },
-  {
-   "type": "7",
-   "id": "studentFeesParticipation",
-   "q": "Souhaitez-vous contribuer au financement des frais étudiants ?",
-   "req": true,
-   "short": "Participation frais étudiants",
-   "options": [
-    {
-     "label": "Oui"
-    },
-    {
-     "label": "Non"
-    }
-   ]
-  },
-  {
-   "type": "9",
-   "id": "studentFeesAmount",
-   "q": "Quel montant ?",
-   "req": true,
-   "short": "Frais étudiants",
-   "bc": true,
-   "condId": "studentFeesParticipation",
-   "condVal": "Oui"
-  },
-  {
-   "type": "B",
-   "q": "Lot pour la Soirée de Gala"
+   "q": "Lot pour les stagiaires les plus assidus"
   },
   {
    "type": "7",
    "id": "providePrize",
-   "q": "Souhaitez-vous fournir un lot récompensant les stagiaires les plus assidus ?",
+   "q": "Seriez-vous intéressé par la fourniture d'un lot récompensant les stagiaires les plus assidus ?",
    "req": true,
    "short": "Fourniture d'un lot",
+   "info": "Lot à nous remettre le mercredi 17 novembre 2027 au plus tard.",
    "options": [
     {
      "label": "Oui"
@@ -500,7 +518,7 @@ var CFG_DEFAUT = {
   {
    "type": "7",
    "id": "prizeParticipation",
-   "q": "Souhaitez-vous une participation financière à un lot ?",
+   "q": "Seriez-vous intéressé par une participation financière à un lot ?",
    "req": true,
    "short": "Participation à un lot",
    "options": [
@@ -523,6 +541,36 @@ var CFG_DEFAUT = {
    "condVal": "Oui"
   },
   {
+   "type": "B",
+   "q": "Frais Étudiants"
+  },
+  {
+   "type": "7",
+   "id": "studentFeesParticipation",
+   "q": "Désirez-vous participer aux frais des étudiants invités ?",
+   "req": true,
+   "short": "Participation frais étudiants",
+   "info": "Participation non déductible des impôts.",
+   "options": [
+    {
+     "label": "Oui"
+    },
+    {
+     "label": "Non"
+    }
+   ]
+  },
+  {
+   "type": "9",
+   "id": "studentFeesAmount",
+   "q": "Quel montant ?",
+   "req": true,
+   "short": "Frais étudiants",
+   "bc": true,
+   "condId": "studentFeesParticipation",
+   "condVal": "Oui"
+  },
+  {
    "type": "A",
    "q": "🍽️ Repas de midi et Soirées Dînatoires"
   },
@@ -531,30 +579,42 @@ var CFG_DEFAUT = {
    "q": "Repas de Midi"
   },
   {
-   "type": "5",
-   "id": "wedIncludedMeals",
-   "q": "Repas inclus utilisés - mercredi midi",
-   "short": "Repas inclus mercredi midi"
+   "type": "C",
+   "q": "Le tarif de l'emplacement comprend 2 repas par jour (1 emplacement = 2 repas, 2 emplacements = 4 repas). Nombre exact de repas à communiquer au plus tard le 15 octobre 2027."
+  },
+  {
+   "type": "E",
+   "q": "Mercredi 17 novembre 2027 - midi"
   },
   {
    "type": "5",
-   "id": "thuIncludedMeals",
-   "q": "Repas inclus utilisés - jeudi midi",
-   "short": "Repas inclus jeudi midi"
+   "id": "wedIncludedMeals",
+   "q": "Repas inclus utilisés",
+   "short": "Repas inclus mercredi midi"
   },
   {
    "type": "10",
    "id": "lunchWednesday",
-   "q": "Repas supplémentaires payants - mercredi midi",
+   "q": "Repas supplémentaires payants",
    "price": 36,
    "max": 10,
    "short": "Repas suppl. mercredi midi",
    "bc": true
   },
   {
+   "type": "E",
+   "q": "Jeudi 18 novembre 2027 - midi"
+  },
+  {
+   "type": "5",
+   "id": "thuIncludedMeals",
+   "q": "Repas inclus utilisés",
+   "short": "Repas inclus jeudi midi"
+  },
+  {
    "type": "10",
    "id": "lunchThursday",
-   "q": "Repas supplémentaires payants - jeudi midi",
+   "q": "Repas supplémentaires payants",
    "price": 36,
    "max": 10,
    "short": "Repas suppl. jeudi midi",
@@ -562,12 +622,12 @@ var CFG_DEFAUT = {
   },
   {
    "type": "B",
-   "q": "Soirée du Terroir du mercredi 18 novembre 2026"
+   "q": "Soirée du Terroir du mercredi 17 novembre 2027"
   },
   {
    "type": "10",
    "id": "terroirDinner",
-   "q": "Nombre de repas souhaité pour la soirée terroir",
+   "q": "Nombre de repas souhaités pour la soirée terroir",
    "price": 33,
    "max": 10,
    "short": "Repas soirée Terroir",
@@ -575,14 +635,15 @@ var CFG_DEFAUT = {
   },
   {
    "type": "B",
-   "q": "Soirée de Gala du jeudi 19 novembre 2026"
+   "q": "Soirée de Gala du jeudi 18 novembre 2027"
   },
   {
    "type": "5",
    "id": "galaFreeEntries",
    "q": "Nombre d'entrées gratuites utilisées",
    "short": "Entrées gala incluses",
-   "bc": true
+   "bc": true,
+   "info": "Une entrée par emplacement. Ces invitations ne sont pas cessibles."
   },
   {
    "type": "10",
@@ -599,110 +660,34 @@ var CFG_DEFAUT = {
   },
   {
    "type": "C",
-   "q": "Indiquez le nombre de repas spécifiques pour chaque repas/soirée."
-  },
-  {
-   "type": "C",
-   "q": "Mercredi 18 novembre 2026 - midi",
-   "style": "titre"
+   "q": "Le repas spécifique est un repas végétalien (sans viande, poisson, fruits de mer, œufs, produits laitiers, miel, gélatine). Indiquez le nombre de repas végétaliens pour chaque repas."
   },
   {
    "type": "5",
-   "id": "wedNoPork",
-   "q": "Sans porc",
-   "short": "Sans porc - MER midi",
+   "id": "wedVegan",
+   "q": "Mercredi midi",
+   "short": "Végétalien - mercredi midi",
    "bc": true
   },
   {
    "type": "5",
-   "id": "wedNoMeat",
-   "q": "Sans viande",
-   "short": "Sans viande - MER midi",
+   "id": "thuVegan",
+   "q": "Jeudi midi",
+   "short": "Végétalien - jeudi midi",
    "bc": true
   },
   {
    "type": "5",
-   "id": "wedNoGluten",
-   "q": "Sans gluten",
-   "short": "Sans gluten - MER midi",
-   "bc": true
-  },
-  {
-   "type": "C",
-   "q": "Jeudi 19 novembre 2026 - midi",
-   "style": "titre"
-  },
-  {
-   "type": "5",
-   "id": "thuNoPork",
-   "q": "Sans porc",
-   "short": "Sans porc - JEU midi",
+   "id": "terroirVegan",
+   "q": "Soirée Terroir",
+   "short": "Végétalien - soirée terroir",
    "bc": true
   },
   {
    "type": "5",
-   "id": "thuNoMeat",
-   "q": "Sans viande",
-   "short": "Sans viande - JEU midi",
-   "bc": true
-  },
-  {
-   "type": "5",
-   "id": "thuNoGluten",
-   "q": "Sans gluten",
-   "short": "Sans gluten - JEU midi",
-   "bc": true
-  },
-  {
-   "type": "C",
-   "q": "Soirée Terroir - mercredi 18 novembre 2026",
-   "style": "titre"
-  },
-  {
-   "type": "5",
-   "id": "terroirNoPork",
-   "q": "Sans porc",
-   "short": "Sans porc - soirée terroir",
-   "bc": true
-  },
-  {
-   "type": "5",
-   "id": "terroirNoMeat",
-   "q": "Sans viande",
-   "short": "Sans viande - soirée terroir",
-   "bc": true
-  },
-  {
-   "type": "5",
-   "id": "terroirNoGluten",
-   "q": "Sans gluten",
-   "short": "Sans gluten - soirée terroir",
-   "bc": true
-  },
-  {
-   "type": "C",
-   "q": "Soirée de Gala - jeudi 19 novembre 2026",
-   "style": "titre"
-  },
-  {
-   "type": "5",
-   "id": "galaNoPork",
-   "q": "Sans porc",
-   "short": "Sans porc - soirée de gala",
-   "bc": true
-  },
-  {
-   "type": "5",
-   "id": "galaNoMeat",
-   "q": "Sans viande",
-   "short": "Sans viande - soirée de gala",
-   "bc": true
-  },
-  {
-   "type": "5",
-   "id": "galaNoGluten",
-   "q": "Sans gluten",
-   "short": "Sans gluten - soirée de gala",
+   "id": "galaVegan",
+   "q": "Soirée de Gala",
+   "short": "Végétalien - soirée de gala",
    "bc": true
   },
   {
@@ -716,10 +701,11 @@ var CFG_DEFAUT = {
   {
    "type": "7",
    "id": "adDocuments",
-   "q": "Êtes-vous intéressé par l'insertion de documents publicitaires dans les sacoches ?",
+   "q": "Êtes-vous intéressé par l'insertion de documents publicitaires dans les sacoches (200 congressistes) ?",
    "req": true,
    "short": "Documents publicitaires",
    "bc": true,
+   "info": "Documents à nous faire parvenir pour le vendredi 12 novembre 2027 au plus tard.",
    "options": [
     {
      "label": "Oui",
@@ -734,6 +720,10 @@ var CFG_DEFAUT = {
   {
    "type": "B",
    "q": "Fournitures"
+  },
+  {
+   "type": "C",
+   "q": "Fournitures à nous envoyer pour le vendredi 12 novembre 2027 au plus tard."
   },
   {
    "type": "7",
@@ -790,9 +780,10 @@ var CFG_DEFAUT = {
   {
    "type": "7",
    "id": "knowledgeQuestions",
-   "q": "Pouvez-vous nous fournir 5 questions et réponses servant à la réalisation de questionnaires de contrôle de connaissances ?",
+   "q": "Pouvez-vous nous fournir 4 questions et réponses servant à la réalisation des questionnaires de contrôle de connaissances ?",
    "req": true,
-   "short": "5 questions QCM",
+   "short": "4 questions QCM",
+   "info": "Ces questionnaires augmentent le passage des stagiaires sur votre stand. Nous vous fournirons ultérieurement le lien pour saisir les questions (avant le vendredi 22 octobre 2027).",
    "options": [
     {
      "label": "Oui"
@@ -820,7 +811,7 @@ var CFG_DEFAUT = {
   {
    "type": "6",
    "id": "prizeDistribution",
-   "q": "La remise du lot se fera-t-elle à la pause du jeudi après-midi ou lors de la soirée de gala ?",
+   "q": "La remise du lot se fera-t-elle à la pause du jeudi 18 novembre après-midi ou lors de la soirée de gala ?",
    "short": "Remise du lot",
    "condId": "standGame",
    "condVal": "Oui",
@@ -840,9 +831,10 @@ var CFG_DEFAUT = {
   {
    "type": "7",
    "id": "workshopInterest",
-   "q": "Seriez-vous intéressé pour animer un atelier durant les journées ? (15 personnes max)",
+   "q": "Seriez-vous intéressé pour animer un atelier technique durant les journées ? (15 personnes max)",
    "req": true,
    "short": "Animation atelier",
+   "info": "Sessions de 45 minutes, les mercredi 17 et jeudi 18 novembre 2027. Les ateliers sont validés par le comité technique de formation de l'AAMB (QUALIOPI) et ne doivent pas être des présentations commerciales.",
    "options": [
     {
      "label": "Oui"
@@ -929,7 +921,8 @@ function cfg_lireConfiguration_() {
   if (sp && sp.getLastRow() > 1) {
     sp.getRange(2, 1, sp.getLastRow() - 1, 3).getValues().forEach(function (p) {
       var key = String(p[2]).trim(); if (!key) return;
-      params[key] = typeof p[1] === 'number' ? p[1] : String(p[1]);
+      params[key] = typeof p[1] === 'number' ? p[1]
+        : (p[1] instanceof Date ? Utilities.formatDate(p[1], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(p[1]));
     });
   }
   var cfg = { params: params, rows: rows };
@@ -987,8 +980,8 @@ function cfg_verifier() {
   if (cfg.rows.length && cfg.rows[0].type !== 'A') pb.push('La première ligne devrait être de type « A - Nouvelle étape (page) ».');
   cfg.rows.forEach(function (r, i) {
     var where = 'Ligne ' + (i + 2) + ' (« ' + (r.q || '').slice(0, 40) + ' ») : ';
-    if (!/^([ABC]|1[01]?|[2-9])$/.test(r.type)) pb.push(where + 'type de réponse inconnu.');
-    if (!r.q && r.type !== 'C') pb.push(where + 'la question est vide.');
+    if (!/^([ABCE]|1[01]?|[2-9])$/.test(r.type)) pb.push(where + 'type de réponse inconnu.');
+    if (!r.q && r.type !== 'C' && r.type !== 'E') pb.push(where + 'la question est vide.');
     if (/^[678]$/.test(r.type) && (!r.options || !r.options.length)) pb.push(where + 'aucune proposition de réponse (colonnes L et suivantes).');
     if (r.type === '10' && !r.price) pb.push(where + 'quantité payante sans prix unitaire (colonne D).');
     if (r.condId && !ids[r.condId]) pb.push(where + 'la condition renvoie à un identifiant inexistant : ' + r.condId);
@@ -1007,11 +1000,15 @@ function cfg_initialiser() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var ui = SpreadsheetApp.getUi();
   var sh = ss.getSheetByName(CFG_SHEET);
+  var remplacerParams = false;
   if (sh && sh.getLastRow() > 1) {
     var rep = ui.alert('La feuille « Configuration » contient déjà des questions.',
       'Voulez-vous la REMPLACER par les questions d\'origine du formulaire ? (une copie de l\'actuelle sera conservée)', ui.ButtonSet.YES_NO);
     if (rep !== ui.Button.YES) return;
-    sh.copyTo(ss).setName(CFG_SHEET + ' (copie ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd-MM-yyyy HH:mm') + ')');
+    var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd-MM-yyyy HH:mm');
+    sh.copyTo(ss).setName(CFG_SHEET + ' (copie ' + stamp + ')');
+    var spOld = ss.getSheetByName(CFG_PARAMS_SHEET);
+    if (spOld) { spOld.copyTo(ss).setName(CFG_PARAMS_SHEET + ' (copie ' + stamp + ')'); remplacerParams = true; }
     sh.clear(); sh.clearConditionalFormatRules(); sh.getDataRange().clearDataValidations();
   }
   if (!sh) sh = ss.insertSheet(CFG_SHEET, 0);
@@ -1050,7 +1047,7 @@ function cfg_initialiser() {
   for (var c = 0; c < CFG_NB_PROPOSITIONS; c++) sh.getRange(2, CFG_COL.opt + 1 + 2 * c, 500, 1).setNumberFormat('#,##0.00 €');
   sh.getRange(2, 1, values.length, nbCols).setValues(values);
   cfg_miseEnForme_(sh, nbCols);
-  cfg_creerParametres_(ss);
+  cfg_creerParametres_(ss, remplacerParams);
   cfg_creerAide_(ss);
 
   // Publication automatique à chaque modification
@@ -1128,19 +1125,21 @@ function cfg_appliquerCouleurs(sh) {
   sh.setConditionalFormatRules([
     rule('=LEFT($B2,2)="A "', '#0a4c6a', '#ffffff', true),
     rule('=LEFT($B2,2)="B "', '#d6e6ee', '#0a4c6a', true),
-    rule('=OR(LEFT($B2,2)="C ",LEFT($B2,2)="D ")', '#fff8e1', '#6d5200', false)
+    rule('=OR(LEFT($B2,2)="C ",LEFT($B2,2)="D ")', '#fff8e1', '#6d5200', false),
+    rule('=LEFT($B2,2)="E "', '#eaf5e6', '#2c5520', true)
   ]);
 }
 
-function cfg_creerParametres_(ss) {
+function cfg_creerParametres_(ss, remplacer) {
   var sp = ss.getSheetByName(CFG_PARAMS_SHEET);
   if (!sp) sp = ss.insertSheet(CFG_PARAMS_SHEET, 1);
   var existants = {};
-  if (sp.getLastRow() > 1) sp.getRange(2, 1, sp.getLastRow() - 1, 3).getValues().forEach(function (r) { if (r[2]) existants[r[2]] = r[1]; });
+  if (!remplacer && sp.getLastRow() > 1) sp.getRange(2, 1, sp.getLastRow() - 1, 3).getValues().forEach(function (r) { if (r[2]) existants[r[2]] = r[1]; });
   sp.clear();
   sp.getRange(1, 1, 1, 3).setValues([['Paramètre', 'Valeur', 'Clé (ne pas modifier)']])
     .setBackground('#0a4c6a').setFontColor('#ffffff').setFontWeight('bold');
   var rows = CFG_PARAMS.map(function (p) { return [p[1], existants[p[0]] !== undefined ? existants[p[0]] : CFG_DEFAUT.params[p[0]], p[0]]; });
+  sp.getRange(2, 2, rows.length, 1).setNumberFormat('@');   // la date limite reste lisible (2027-05-01)
   sp.getRange(2, 1, rows.length, 3).setValues(rows);
   sp.setColumnWidth(1, 380); sp.setColumnWidth(2, 420); sp.setColumnWidth(3, 170);
   sp.getRange(2, 3, rows.length, 1).setFontColor('#7f8c8d').setFontFamily('Consolas');
@@ -1163,6 +1162,7 @@ function cfg_creerAide_(ss) {
     ['B - Titre de bloc', 'Commence un encadré dans la page, avec ce titre.'],
     ['C - Texte d\'information', 'Affiche un encadré jaune d\'information (pas de réponse).'],
     ['D - Sous-titre', 'Affiche un petit titre en gras (pas de réponse).'],
+    ['E - Colonne (côte à côte)', 'Commence une colonne dans le bloc : les questions qui suivent s\'affichent dans cette colonne, à côté de la colonne précédente (ex. mercredi à gauche, jeudi à droite). Le texte devient le titre de la colonne. Le bloc suivant (B) termine les colonnes.'],
     ['1 - Champ libre', 'Texte court (nom, ville…).'],
     ['2 - Texte long', 'Texte sur plusieurs lignes (adresse…).'],
     ['3 - Email / 4 - Téléphone', 'Comme un champ libre, avec contrôle du format pour l\'email.'],
@@ -1186,12 +1186,13 @@ function cfg_creerAide_(ss) {
     ['boothSpaces', 'Nombre d\'emplacements = premier nombre écrit dans la proposition choisie (« 2 emplacements… » = 2). Il détermine les repas et soirées inclus (feuille Paramètres).'],
     ['wedIncludedMeals / thuIncludedMeals / galaFreeEntries', 'Maximum = nombre d\'emplacements × valeur de la feuille Paramètres.'],
     ['adDocuments', 'Sans emplacement, le prix de la réponse payante est remplacé par « Documents publicitaires : prix SANS emplacement » (Paramètres).'],
+    ['Remise anticipée', 'Feuille Paramètres : si la date de PREMIÈRE inscription est antérieure à la date limite, la remise est déduite du total (jamais plus que le total). Mettre 0 pour la supprimer.'],
     ['', ''],
     ['Attention', 'Supprimer une question ne supprime pas sa colonne dans la feuille des réponses (les anciennes réponses sont conservées). Une nouvelle question crée automatiquement sa colonne au premier envoi.']
   ];
   sa.getRange(1, 1, t.length, 2).setValues(t).setWrap(true).setVerticalAlignment('top');
   sa.setColumnWidth(1, 300); sa.setColumnWidth(2, 720);
   sa.getRange(1, 1).setFontSize(14).setFontWeight('bold').setFontColor('#0a4c6a');
-  [6, 22, 30].forEach(function (r) { sa.getRange(r, 1, 1, 2).setBackground('#0a4c6a').setFontColor('#ffffff').setFontWeight('bold'); });
+  t.map(function (l, i) { return /^[A-ZÈÉ ]{6,}$/.test(l[0]) ? i + 1 : 0; }).filter(Boolean).forEach(function (r) { sa.getRange(r, 1, 1, 2).setBackground('#0a4c6a').setFontColor('#ffffff').setFontWeight('bold'); });
   sa.getRange(3, 1, t.length - 2, 1).setFontWeight('bold');
 }
