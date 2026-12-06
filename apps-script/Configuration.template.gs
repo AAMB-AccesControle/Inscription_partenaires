@@ -291,6 +291,8 @@ function cfg_miseEnForme_(sh, nbCols) {
   for (var k = 0; k < CFG_NB_PROPOSITIONS; k++) { sh.setColumnWidth(CFG_COL.opt + 2 * k, 210); sh.setColumnWidth(CFG_COL.opt + 1 + 2 * k, 85); }
   var body = sh.getRange(2, 1, maxRows - 1, nbCols);
   body.setVerticalAlignment('middle').setWrap(true);
+  // textes d'aide longs : lignes compactes (texte complet visible en cliquant sur la cellule)
+  sh.getRange(2, CFG_COL.info, maxRows - 1, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
   sh.getRange(2, CFG_COL.price, maxRows - 1, 1).setNumberFormat('#,##0.00 €');
   sh.getRange(2, CFG_COL.max, maxRows - 1, 1).setNumberFormat('0');
   sh.getRange(2, CFG_COL.id, maxRows - 1, 1).setFontColor('#7f8c8d').setFontFamily('Consolas');
@@ -330,6 +332,12 @@ function cfg_miseEnForme_(sh, nbCols) {
 
 /* Couleurs des lignes selon le type (étape, bloc, information).
    Le séparateur des formules dépend de la langue du Google Sheet. */
+function cfg_compacterTextes() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CFG_SHEET);
+  sh.getRange(2, CFG_COL.info, sh.getMaxRows() - 1, 1).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+  sh.autoResizeRows(2, sh.getMaxRows() - 1);
+}
+
 function cfg_appliquerCouleurs(sh) {
   sh = sh || SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CFG_SHEET);
   var loc = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetLocale() || 'en';
