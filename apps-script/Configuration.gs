@@ -39,6 +39,8 @@ var CFG_PARAMS = [
   ['repasInclusJeudi', 'Repas inclus par emplacement - jeudi midi'],
   ['galaInclus', 'Soirées de gala incluses par emplacement'],
   ['prixDocsSansStand', 'Documents publicitaires : prix SANS emplacement (€)'],
+  ['orgsHumanitaires', 'Organisations humanitaires au tarif préférentiel (séparer par des points-virgules)'],
+  ['prixStandHumanitaire', 'Tarif préférentiel humanitaire : prix par emplacement (€)'],
   ['remiseAnticipee', 'Remise pour inscription anticipée (€) - 0 = pas de remise'],
   ['dateLimiteRemise', 'Remise accordée pour une inscription AVANT le (date)'],
   ['libelleRemise', 'Libellé de la remise (récap et bon de commande)'],
@@ -63,6 +65,8 @@ var CFG_DEFAUT = {
   "repasInclusJeudi": 2,
   "galaInclus": 1,
   "prixDocsSansStand": 500,
+  "orgsHumanitaires": "La Chaîne de l'Espoir ; Humatem ; Horizons Sahel",
+  "prixStandHumanitaire": 300,
   "remiseAnticipee": 200,
   "dateLimiteRemise": "2027-05-01",
   "libelleRemise": "Remise inscription avant le 1er mai 2027",
@@ -265,6 +269,33 @@ var CFG_DEFAUT = {
    "q": "Adresse email",
    "req": true,
    "short": "Email responsable"
+  },
+  {
+   "type": "B",
+   "q": "Contact référent pour les journées",
+   "info": "Personne à contacter pour l'organisation pratique des journées (arrivée, installation du stand, logistique). Elle peut être la même que le responsable décisionnel."
+  },
+  {
+   "type": "1",
+   "id": "dayContactName",
+   "q": "NOM Prénom",
+   "req": true,
+   "short": "Contact journées",
+   "bc": true
+  },
+  {
+   "type": "4",
+   "id": "dayContactPhone",
+   "q": "Téléphone",
+   "req": true,
+   "short": "Tél. contact journées"
+  },
+  {
+   "type": "3",
+   "id": "dayContactEmail",
+   "q": "Adresse email",
+   "req": true,
+   "short": "Email contact journées"
   },
   {
    "type": "B",
@@ -1299,6 +1330,31 @@ function cfg_appliquerCouleurs(sh) {
   ]);
 }
 
+/* Ajout ponctuel (déc. 2026) : bloc « Contact référent pour les journées »
+   inséré juste après la ligne decisionMakerEmail, sans toucher au reste. */
+function cfg_ajoutContactJournees() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(CFG_SHEET);
+  var ids = sh.getRange(2, CFG_COL.id, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]).trim(); });
+  if (ids.indexOf('dayContactName') >= 0) { try { ss.toast('Le bloc Contact référent existe déjà.', 'AAMB Formulaire', 5); } catch (e) {} return; }
+  var apres = ids.indexOf('decisionMakerEmail');
+  if (apres < 0) throw new Error('Ligne decisionMakerEmail introuvable');
+  var ligneApres = apres + 2;
+  var nouvelles = CFG_DEFAUT.rows.filter(function (r) { return r.id === 'dayContactName' || r.id === 'dayContactPhone' || r.id === 'dayContactEmail' || (r.type === 'B' && r.q === 'Contact référent pour les journées'); });
+  var nbCols = CFG_COL.opt - 1 + CFG_NB_PROPOSITIONS * 2;
+  var typeLabel = {}; CFG_TYPES.forEach(function (t) { typeLabel[t.split(' - ')[0]] = t; });
+  var values = nouvelles.map(function (r) {
+    var line = new Array(nbCols).fill('');
+    line[CFG_COL.q - 1] = r.q; line[CFG_COL.type - 1] = typeLabel[r.type] || r.type; line[CFG_COL.info - 1] = r.info || '';
+    if (r.id) { line[CFG_COL.req - 1] = r.req ? 'Oui' : 'Non'; line[CFG_COL.short - 1] = r.short || ''; line[CFG_COL.bc - 1] = r.bc ? 'Oui' : 'Non'; line[CFG_COL.id - 1] = r.id; }
+    return line;
+  });
+  sh.insertRowsAfter(ligneApres, values.length);
+  sh.getRange(ligneApres + 1, 1, values.length, nbCols).setValues(values);
+  CacheService.getScriptCache().remove(CFG_CACHE_KEY);
+  try { ss.toast(values.length + ' lignes ajoutées après la ligne ' + ligneApres + '.', 'AAMB Formulaire', 5); } catch (e) {}
+}
+
 /* Ajoute à la feuille Paramètres les lignes nouvelles, sans toucher aux valeurs existantes */
 function cfg_completerParametres() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -1375,6 +1431,7 @@ function cfg_creerAide_(ss) {
     ['boothSpaces', 'Nombre d\'emplacements = premier nombre écrit dans la proposition choisie (« 2 emplacements… » = 2). Il détermine les repas et soirées inclus (feuille Paramètres).'],
     ['wedIncludedMeals / thuIncludedMeals / galaFreeEntries', 'Maximum = nombre d\'emplacements × valeur de la feuille Paramètres.'],
     ['adDocuments', 'Sans emplacement, le prix de la réponse payante est remplacé par « Documents publicitaires : prix SANS emplacement » (Paramètres).'],
+    ['Tarif humanitaire', 'Feuille Paramètres : si le nom de la société contient l\'une des organisations listées (majuscules, accents et apostrophes ignorés), chaque emplacement est facturé au tarif préférentiel. Vider la liste pour supprimer ce tarif.'],
     ['Remise anticipée', 'Feuille Paramètres : si la date de PREMIÈRE inscription est antérieure à la date limite, la remise est déduite du total (jamais plus que le total). Mettre 0 pour la supprimer.'],
     ['', ''],
     ['Nouvelle édition', 'Menu AAMB Formulaire > Archiver les réponses : copie les réponses dans une feuille d\'archive et vide « Feuille 1 ».'],

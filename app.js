@@ -6,7 +6,7 @@
 'use strict';
 
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxrBpkvroCmgWB-bK0Kt6ZEeNgTUjVcVZMyH8OtTCDsrXIw8PJhrfCgoZWkMoJZ7aM/exec';
-const APP_VERSION = '1.4';
+const APP_VERSION = '1.5';
 const CONFIG_CACHE_KEY = 'aamb_partenaire_config_v1';
 const CONFIG_TIMEOUT_MS = 8000;
 
@@ -123,7 +123,21 @@ function dynamicMax(row, values) {
 }
 function optionPrice(row, opt, values) {
   if (row.id === 'adDocuments' && opt.price > 0 && boothCount(values) === 0) return parseAmount(S.config.params.prixDocsSansStand);
+  if (row.id === 'boothSpaces' && opt.price > 0 && estHumanitaire(values)) {
+    const n = (String(opt.label).match(/\d+/) || [0])[0] * 1;
+    return n * parseAmount(S.config.params.prixStandHumanitaire);
+  }
   return opt.price;
+}
+/* Tarif préférentiel : le nom de la société contient l'une des organisations
+   listées dans Paramètres (sans tenir compte des majuscules, accents, apostrophes). */
+const normNom = s => ' ' + String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+function estHumanitaire(values) {
+  const p = S.config.params;
+  if (!p.orgsHumanitaires || !parseAmount(p.prixStandHumanitaire)) return false;
+  const nom = normNom(values.companyName);
+  if (nom.trim() === '') return false;
+  return String(p.orgsHumanitaires).split(/[;\n]+/).map(normNom).filter(o => o.trim()).some(o => nom.includes(o));
 }
 
 /* ---------- valeurs ---------- */
@@ -195,6 +209,7 @@ function computeLines(values) {
           const opt = row.options.find(o => o.label === raw);
           display = raw || ''; empty = !raw;
           if (opt) amount = optionPrice(row, opt, values);
+          if (opt && row.id === 'boothSpaces' && opt.price > 0 && estHumanitaire(values)) display += ' (tarif organisation humanitaire)';
           break;
         }
         case '8': {
@@ -505,6 +520,11 @@ function refresh() {
     const p = S.config.params;
     el.hidden = false;
     if (b === 0) { el.className = 'booth-info warn'; el.textContent = 'Aucun repas ni soirée de gala inclus avec cette réservation.'; }
+    else if (estHumanitaire(values)) {
+      const w = b * parseAmount(p.repasInclusMercredi), j = b * parseAmount(p.repasInclusJeudi), g = b * parseAmount(p.galaInclus);
+      el.className = 'booth-info ok';
+      el.innerHTML = `💚 <strong>Tarif préférentiel organisation humanitaire</strong> : ${esc(formatPrice(parseAmount(p.prixStandHumanitaire)))} par emplacement.<br>✅ Inclus : <strong>${w} repas le mercredi</strong>, <strong>${j} repas le jeudi</strong> et <strong>${g} soirée${g > 1 ? 's' : ''} de gala</strong>.`;
+    }
     else {
       const w = b * parseAmount(p.repasInclusMercredi), j = b * parseAmount(p.repasInclusJeudi), g = b * parseAmount(p.galaInclus);
       el.className = 'booth-info ok';

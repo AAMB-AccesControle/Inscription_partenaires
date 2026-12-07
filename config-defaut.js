@@ -26,6 +26,8 @@ window.CONFIG_DEFAUT = {
     repasInclusJeudi: 2,
     galaInclus: 1,
     prixDocsSansStand: 500,
+    orgsHumanitaires: "La Chaîne de l'Espoir ; Humatem ; Horizons Sahel",
+    prixStandHumanitaire: 300,
     remiseAnticipee: 200,
     dateLimiteRemise: '2027-05-01',
     libelleRemise: 'Remise inscription avant le 1er mai 2027',
@@ -64,6 +66,11 @@ window.CONFIG_DEFAUT = {
     { type: '1', id: 'decisionMakerName', q: 'Prénom NOM', req: true, short: 'Responsable', bc: true },
     { type: '4', id: 'decisionMakerPhone', q: 'Téléphone', req: true, short: 'Tél. responsable' },
     { type: '3', id: 'decisionMakerEmail', q: 'Adresse email', req: true, short: 'Email responsable' },
+
+    { type: 'B', q: 'Contact référent pour les journées', info: "Personne à contacter pour l'organisation pratique des journées (arrivée, installation du stand, logistique). Elle peut être la même que le responsable décisionnel." },
+    { type: '1', id: 'dayContactName', q: 'NOM Prénom', req: true, short: 'Contact journées', bc: true },
+    { type: '4', id: 'dayContactPhone', q: 'Téléphone', req: true, short: 'Tél. contact journées' },
+    { type: '3', id: 'dayContactEmail', q: 'Adresse email', req: true, short: 'Email contact journées' },
 
     { type: 'B', q: 'Facturation' },
     { type: '2', id: 'billingAddress', q: 'Adresse postale de facturation', req: true, short: 'Adresse de facturation', bc: true },
