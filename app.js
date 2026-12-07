@@ -6,7 +6,7 @@
 'use strict';
 
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxrBpkvroCmgWB-bK0Kt6ZEeNgTUjVcVZMyH8OtTCDsrXIw8PJhrfCgoZWkMoJZ7aM/exec';
-const APP_VERSION = '1.5';
+const APP_VERSION = '1.6';
 const CONFIG_CACHE_KEY = 'aamb_partenaire_config_v1';
 const CONFIG_TIMEOUT_MS = 8000;
 
@@ -123,9 +123,11 @@ function dynamicMax(row, values) {
 }
 function optionPrice(row, opt, values) {
   if (row.id === 'adDocuments' && opt.price > 0 && boothCount(values) === 0) return parseAmount(S.config.params.prixDocsSansStand);
+  // Organisation humanitaire : seul le PREMIER emplacement est au tarif préférentiel,
+  // les suivants restent au tarif normal (ex. 2 emplacements = 300 € + 1 900 €).
   if (row.id === 'boothSpaces' && opt.price > 0 && estHumanitaire(values)) {
-    const n = (String(opt.label).match(/\d+/) || [0])[0] * 1;
-    return n * parseAmount(S.config.params.prixStandHumanitaire);
+    const n = Math.max(1, (String(opt.label).match(/\d+/) || [1])[0] * 1);
+    return opt.price - opt.price / n + parseAmount(S.config.params.prixStandHumanitaire);
   }
   return opt.price;
 }
@@ -247,7 +249,8 @@ function computeLines(values) {
   // Remise pour inscription anticipée (feuille Paramètres)
   const p = S.config.params, remise = parseAmount(p.remiseAnticipee), limite = parseDate(p.dateLimiteRemise);
   const sousTotal = totalOf(lines);
-  if (remise > 0 && limite && sousTotal > 0 && (S.inscriptionDate || new Date()) < limite) {
+  // pas de remise anticipée en plus du tarif préférentiel humanitaire
+  if (remise > 0 && limite && sousTotal > 0 && !estHumanitaire(values) && (S.inscriptionDate || new Date()) < limite) {
     const label = p.libelleRemise || 'Remise inscription anticipée';
     lines.push({ id: 'remiseAnticipee', row: { type: 'R', bc: true, q: label, short: label, options: [] }, visible: true,
       display: 'Inscription avant le ' + formatDateFr(limite), amount: -Math.min(remise, sousTotal), empty: false,
@@ -523,7 +526,7 @@ function refresh() {
     else if (estHumanitaire(values)) {
       const w = b * parseAmount(p.repasInclusMercredi), j = b * parseAmount(p.repasInclusJeudi), g = b * parseAmount(p.galaInclus);
       el.className = 'booth-info ok';
-      el.innerHTML = `💚 <strong>Tarif préférentiel organisation humanitaire</strong> : ${esc(formatPrice(parseAmount(p.prixStandHumanitaire)))} par emplacement.<br>✅ Inclus : <strong>${w} repas le mercredi</strong>, <strong>${j} repas le jeudi</strong> et <strong>${g} soirée${g > 1 ? 's' : ''} de gala</strong>.`;
+      el.innerHTML = `💚 <strong>Tarif préférentiel organisation humanitaire</strong> : ${esc(formatPrice(parseAmount(p.prixStandHumanitaire)))} pour le premier emplacement${b > 1 ? ', les suivants au tarif normal' : ''} (non cumulable avec la remise d'inscription anticipée).<br>✅ Inclus : <strong>${w} repas le mercredi</strong>, <strong>${j} repas le jeudi</strong> et <strong>${g} soirée${g > 1 ? 's' : ''} de gala</strong>.`;
     }
     else {
       const w = b * parseAmount(p.repasInclusMercredi), j = b * parseAmount(p.repasInclusJeudi), g = b * parseAmount(p.galaInclus);
