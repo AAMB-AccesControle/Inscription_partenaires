@@ -66,7 +66,7 @@ var CFG_DEFAUT = {
   "remiseAnticipee": 200,
   "dateLimiteRemise": "2027-05-01",
   "libelleRemise": "Remise inscription avant le 1er mai 2027",
-  "mentionPaiement": "Pour l'enregistrement de votre inscription, merci d'effectuer un premier versement de 500,00 € TTC dans les 15 jours suivant l'inscription (virement à privilégier).",
+  "mentionPaiement": "Pour l'ENREGISTREMENT DÉFINITIF de votre inscription, merci d'effectuer un premier versement de 500,00 € TTC dans les 15 jours suivant l'inscription (virement à privilégier).",
   "texteCachet": "Cachet de l'entreprise (à apposer et signer)"
  },
  "rows": [

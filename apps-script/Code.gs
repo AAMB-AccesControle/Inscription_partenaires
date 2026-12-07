@@ -215,7 +215,7 @@ function sendConfirmationEmail(data) {
           bandeau +
           '<div style="background:#fdecea;border:3px solid #c0392b;border-radius:10px;padding:18px;margin:0 0 22px 0;text-align:center;">' +
             '<p style="color:#c0392b;font-size:19px;font-weight:bold;margin:0 0 10px;">⚠️ INSCRIPTION NON DÉFINITIVE</p>' +
-            '<p style="color:#c0392b;font-size:16px;font-weight:bold;margin:0;line-height:1.5;">Pour valider définitivement votre inscription, retournez-nous le<br>' +
+            '<p style="color:#c0392b;font-size:16px;font-weight:bold;margin:0;line-height:1.5;">Pour valider définitivement votre DEMANDE D\'INSCRIPTION, retournez-nous le<br>' +
             '<strong>BON DE COMMANDE PDF CI-JOINT' + (isUpdate ? ' (VERSION COMPLÈTE MISE À JOUR)' : '') + ', SIGNÉ ET CACHETÉ</strong>, à l\'adresse :<br>' +
             '<a href="mailto:' + esc(contact) + '" style="color:#c0392b;font-size:18px;">' + esc(contact) + '</a></p>' +
           '</div>' +
