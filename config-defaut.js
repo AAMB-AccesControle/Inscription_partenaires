@@ -21,6 +21,7 @@ window.CONFIG_DEFAUT = {
     adresseLieu: 'Diagora, Parc des Expositions et des Congrès - 150 rue Pierre-Gilles de Gennes - 31670 Labège',
     association: 'AAMB - Association des Agents de Maintenance Biomédicale',
     emailContact: 'jtb.partenaire@aamb.asso.fr',
+    emailCopie: 'jtb.partenaire@aamb.asso.fr',
     repasInclusMercredi: 2,
     repasInclusJeudi: 2,
     galaInclus: 1,

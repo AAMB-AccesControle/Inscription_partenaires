@@ -34,6 +34,7 @@ var CFG_PARAMS = [
   ['adresseLieu', 'Adresse du lieu (affichée en haut du formulaire)'],
   ['association', 'Nom de l\'association (pied du bon de commande)'],
   ['emailContact', 'Email de contact affiché'],
+  ['emailCopie', 'Email(s) en copie des inscriptions (plusieurs : séparer par des virgules)'],
   ['repasInclusMercredi', 'Repas inclus par emplacement - mercredi midi'],
   ['repasInclusJeudi', 'Repas inclus par emplacement - jeudi midi'],
   ['galaInclus', 'Soirées de gala incluses par emplacement'],
@@ -148,6 +149,7 @@ function cfg_ajouterMenu() {
   SpreadsheetApp.getUi().createMenu('AAMB Formulaire')
     .addItem('✅ Vérifier la configuration', 'cfg_verifier')
     .addItem('🔄 Publier les modifications maintenant', 'cfg_viderCache')
+    .addItem('➕ Ajouter les paramètres manquants', 'cfg_completerParametres')
     .addSeparator()
     .addItem('⚙️ Initialiser la configuration (1re fois uniquement)', 'cfg_initialiser')
     .addSeparator()
@@ -355,6 +357,24 @@ function cfg_appliquerCouleurs(sh) {
     rule('=OR(LEFT($B2,2)="C ",LEFT($B2,2)="D ")', '#fff8e1', '#6d5200', false),
     rule('=LEFT($B2,2)="E "', '#eaf5e6', '#2c5520', true)
   ]);
+}
+
+/* Ajoute à la feuille Paramètres les lignes nouvelles, sans toucher aux valeurs existantes */
+function cfg_completerParametres() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sp = ss.getSheetByName(CFG_PARAMS_SHEET);
+  if (!sp) { cfg_creerParametres_(ss, false); return; }
+  var cles = sp.getLastRow() > 1 ? sp.getRange(2, 3, sp.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]).trim(); }) : [];
+  var ajout = CFG_PARAMS.filter(function (p) { return cles.indexOf(p[0]) < 0; })
+    .map(function (p) { return [p[1], CFG_DEFAUT.params[p[0]] !== undefined ? CFG_DEFAUT.params[p[0]] : '', p[0]]; });
+  if (ajout.length) {
+    var start = sp.getLastRow() + 1;
+    sp.getRange(start, 2, ajout.length, 1).setNumberFormat('@');
+    sp.getRange(start, 1, ajout.length, 3).setValues(ajout);
+    sp.getRange(start, 3, ajout.length, 1).setFontColor('#7f8c8d').setFontFamily('Consolas');
+  }
+  CacheService.getScriptCache().remove(CFG_CACHE_KEY);
+  try { ss.toast(ajout.length ? ajout.length + ' paramètre(s) ajouté(s) : ' + ajout.map(function (a) { return a[0]; }).join(', ') : 'Aucun paramètre manquant.', 'AAMB Formulaire', 6); } catch (e) { /* exécution depuis l\'éditeur */ }
 }
 
 function cfg_creerParametres_(ss, remplacer) {

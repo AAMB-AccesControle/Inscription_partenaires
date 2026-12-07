@@ -14,7 +14,9 @@
 
 const SHEET_NAME = "Feuille 1";
 const HISTORY_SHEET = "Historique";
-const EMAIL_ADMIN = "sedric.blin@aamb.asso.fr";
+// Adresse(s) en copie : lue(s) dans la feuille « Paramètres » (ligne emailCopie).
+// Celle-ci ne sert que si la feuille ne donne aucune adresse.
+const EMAIL_COPIE_DEFAUT = "jtb.partenaire@aamb.asso.fr";
 const FORM_URL = "https://aamb-accescontrole.github.io/Inscription_partenaires/";
 const LOGO_URL = FORM_URL + "logo-aamb.png";
 
@@ -244,12 +246,12 @@ function sendConfirmationEmail(data) {
     ajouterPdf(data.pdfCorrectionBase64, 'Bon_de_commande_RECTIFICATIF_' + societe + '.pdf');
     ajouterPdf(data.pdfBase64, (isUpdate ? 'Bon_de_commande_COMPLET_' : 'Bon_de_Commande_') + societe + '.pdf');
 
-    MailApp.sendEmail({ to: recipient, cc: EMAIL_ADMIN, replyTo: contact, subject: subject, htmlBody: htmlBody, attachments: attachments, name: P.titre || "AAMB" });
+    MailApp.sendEmail({ to: recipient, cc: emailCopie_(), replyTo: contact, subject: subject, htmlBody: htmlBody, attachments: attachments, name: P.titre || "AAMB" });
     Logger.log("✅ Email envoyé à " + recipient + " (" + attachments.length + " PJ)");
     return "OK";
   } catch (err) {
     Logger.log("❌ ERREUR CRITIQUE ENVOI MAIL : " + err.toString());
-    try { MailApp.sendEmail(EMAIL_ADMIN, "⚠️ AAMB formulaire : email non envoyé", "Inscription " + (data.companyName || '') + " (" + data.token + ") enregistrée, mais l'email a échoué : " + err); } catch (x) { /* ignore */ }
+    try { MailApp.sendEmail(emailCopie_(), "⚠️ AAMB formulaire : email non envoyé", "Inscription " + (data.companyName || '') + " (" + data.token + ") enregistrée, mais l'email a échoué : " + err); } catch (x) { /* ignore */ }
     return "ERREUR: " + err.toString();
   }
 }
@@ -260,11 +262,26 @@ function sectionHtml_(title, rowsHtml) {
     '<table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;">' + rowsHtml + '</table></div>';
 }
 
+/* Adresse(s) en copie des emails : feuille Paramètres (emailCopie, sinon emailContact).
+   Plusieurs adresses possibles, séparées par des virgules. */
+function emailCopie_() {
+  try {
+    const sp = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Paramètres');
+    if (sp && sp.getLastRow() > 1) {
+      const vals = {};
+      sp.getRange(2, 1, sp.getLastRow() - 1, 3).getValues().forEach(r => { if (r[2]) vals[String(r[2]).trim()] = String(r[1]).trim(); });
+      const v = vals.emailCopie || vals.emailContact;
+      if (v && /@/.test(v)) return v.replace(/[;\s]+/g, ',').replace(/,+/g, ',').replace(/^,|,$/g, '');
+    }
+  } catch (err) { Logger.log('emailCopie : ' + err); }
+  return EMAIL_COPIE_DEFAUT;
+}
+
 function base64ToBlob(base64Data, contentType, fileName) {
   const base64String = base64Data.indexOf(',') >= 0 ? base64Data.split(',')[1] : base64Data;
   return Utilities.newBlob(Utilities.base64Decode(base64String), contentType, fileName);
 }
 
 function testEnvoiMail() {
-  MailApp.sendEmail(EMAIL_ADMIN, "Test autorisation AAMB", "✅ L'autorisation MailApp fonctionne.");
+  MailApp.sendEmail(emailCopie_(), "Test autorisation AAMB", "✅ L'autorisation MailApp fonctionne.");
 }
