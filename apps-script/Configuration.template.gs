@@ -361,6 +361,27 @@ function cfg_appliquerCouleurs(sh) {
   ]);
 }
 
+/* Ajout ponctuel (déc. 2026) : mention « destinataire de l'email » dans le bloc
+   Contact référent (texte d'information inséré sous le titre + bulle « ? »). */
+function cfg_ajoutMentionContact() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(CFG_SHEET);
+  var data = sh.getRange(2, 1, sh.getLastRow() - 1, CFG_COL.id).getValues();
+  var i = data.findIndex(function (r) { return String(r[0]).trim() === 'Contact référent pour les journées' && /^B/.test(String(r[1])); });
+  if (i < 0) throw new Error('Titre « Contact référent pour les journées » introuvable');
+  var ligne = i + 2;
+  var titre = CFG_DEFAUT.rows.filter(function (r) { return r.type === 'B' && r.q === 'Contact référent pour les journées'; })[0];
+  var idx = CFG_DEFAUT.rows.indexOf(titre), mention = CFG_DEFAUT.rows[idx + 1];
+  sh.getRange(ligne, CFG_COL.info).setValue(titre.info);
+  var suivante = data[i + 1] ? String(data[i + 1][0]) : '';
+  if (suivante.indexOf('IMPORTANT') < 0) {
+    sh.insertRowsAfter(ligne, 1);
+    var typeC = CFG_TYPES.filter(function (t) { return t.indexOf('C - ') === 0; })[0];
+    sh.getRange(ligne + 1, 1, 1, 2).setValues([[mention.q, typeC]]);
+  }
+  CacheService.getScriptCache().remove(CFG_CACHE_KEY);
+}
+
 /* Ajout ponctuel (déc. 2026) : bloc « Contact référent pour les journées »
    inséré juste après la ligne decisionMakerEmail, sans toucher au reste. */
 function cfg_ajoutContactJournees() {

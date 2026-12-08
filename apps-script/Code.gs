@@ -166,7 +166,8 @@ function doGet(e) {
    --------------------------------------------------------------------- */
 function sendConfirmationEmail(data) {
   try {
-    const recipient = data.decisionMakerEmail;
+    // Destinataire : le contact référent pour les journées (à défaut, le responsable décisionnel)
+    const recipient = String(data.dayContactEmail || data.decisionMakerEmail || '').trim();
     if (!recipient) return "ERREUR: Pas d'email";
     const isUpdate = data.action === 'update';
     const P = Object.assign({ titre: 'AAMB', nomEvenement: 'AAMB', lieuDates: '', emailContact: 'jtb.partenaire@aamb.asso.fr' }, data.params || {});

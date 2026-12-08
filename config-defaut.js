@@ -67,7 +67,8 @@ window.CONFIG_DEFAUT = {
     { type: '4', id: 'decisionMakerPhone', q: 'Téléphone', req: true, short: 'Tél. responsable' },
     { type: '3', id: 'decisionMakerEmail', q: 'Adresse email', req: true, short: 'Email responsable' },
 
-    { type: 'B', q: 'Contact référent pour les journées', info: "Personne à contacter pour l'organisation pratique des journées (arrivée, installation du stand, logistique). Elle peut être la même que le responsable décisionnel." },
+    { type: 'B', q: 'Contact référent pour les journées', info: "Personne à contacter pour l'organisation pratique des journées (arrivée, installation du stand, logistique). Elle peut être la même que le responsable décisionnel.\n\nC'est à l'adresse email de ce contact que seront envoyés l'email de confirmation et les bons de commande. C'est également avec cette personne que nous échangerons pour toute la suite de votre inscription." },
+    { type: 'C', q: "📧 IMPORTANT : l'email de confirmation et les bons de commande seront envoyés à l'adresse email de ce contact. C'est également avec cette personne que nous échangerons." },
     { type: '1', id: 'dayContactName', q: 'NOM Prénom', req: true, short: 'Contact journées', bc: true },
     { type: '4', id: 'dayContactPhone', q: 'Téléphone', req: true, short: 'Tél. contact journées' },
     { type: '3', id: 'dayContactEmail', q: 'Adresse email', req: true, short: 'Email contact journées' },
