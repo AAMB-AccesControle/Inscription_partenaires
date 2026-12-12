@@ -42,6 +42,7 @@ function doPost(e) {
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
     const rowIndex = enregistrer_(sheet, data);
     SpreadsheetApp.flush();
+    suivi_synchroniserJeton_(data.token);   // tableau de suivi (Suivi.gs) — n'empêche jamais l'inscription
     lock.releaseLock();
     if (data.action === 'update') historiser_(data);
     sendConfirmationEmail(data);

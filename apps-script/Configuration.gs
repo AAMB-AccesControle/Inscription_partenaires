@@ -1130,6 +1130,8 @@ function cfg_ajouterMenu() {
     .addSeparator()
     .addItem('⚙️ Initialiser la configuration (1re fois uniquement)', 'cfg_initialiser')
     .addSeparator()
+    .addItem('📋 Resynchroniser le tableau de suivi', 'suivi_resynchroniserTout')
+    .addSeparator()
     .addItem('🗄️ Archiver les réponses (nouvelle édition)', 'cfg_archiverReponses')
     .addToUi();
 }
