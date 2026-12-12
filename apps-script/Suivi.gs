@@ -31,6 +31,17 @@ const SUIVI_AJOUTS = [
   { fin: true, groupe: 'FORMULAIRE EN LIGNE', titres: ['Autres participants', 'Humanitaire', 'Remise anticipée', 'Dernière modif.', 'Lien modification', 'Clé formulaire'] }
 ];
 
+/* Colonne « État de l'inscription » : liste déroulante ; « 1 - … » posé automatiquement
+   à la création de la ligne par le formulaire (jamais modifié ensuite par le script). */
+const SUIVI_CLE_ETAT = "Etat de l'inscription";
+const SUIVI_ETATS = [
+  ['1 - Inscription en ligne', '#fde2e1'],
+  ['2 - Bon de commande signé et retourné', '#fff2cc'],
+  ['3 - Inscription transmise au trésorier', '#dbe8fb'],
+  ['4 - Facture payée partiellement', '#e6dcf5'],
+  ['5 - Facture payée entièrement', '#d9ead3']
+];
+
 function suivi_config_() {
   const p = PropertiesService.getScriptProperties();
   return { id: p.getProperty('SUIVI_ID') || SUIVI_ID_DEFAUT, feuille: p.getProperty('SUIVI_FEUILLE') || SUIVI_FEUILLE_DEFAUT,
@@ -58,8 +69,8 @@ function suivi_ouvrir_() {
 }
 
 function suivi_disposition_(sh) {
-  const a = sh.getRange(1, 1, 4, 1).getValues().map(r => String(r[0]).trim());
-  const k = a.indexOf(SUIVI_MARQUEUR);
+  const zone = sh.getRange(1, 1, 4, Math.min(15, sh.getLastColumn())).getValues();
+  const k = zone.findIndex(r => r.some(x => String(x).trim() === SUIVI_MARQUEUR));
   SUIVI_L = k >= 0 ? { cle: k + 1, groupe: k + 2, entete: k + 3, debut: k + 4 } : { cle: 0, groupe: 1, entete: 2, debut: 3 };
   return SUIVI_L;
 }
@@ -91,10 +102,10 @@ function suivi_colonnes_(sh) {
   return map;
 }
 
-/* Ligne « Totaux » (colonne B) : les données s'arrêtent 2 lignes au-dessus */
+/* Ligne « Totaux » (dans l'une des premières colonnes) : les données s'arrêtent 2 lignes au-dessus */
 function suivi_ligneTotaux_(sh) {
-  const b = sh.getRange(1, 2, sh.getLastRow(), 1).getValues();
-  for (let i = SUIVI_L.debut; i < b.length; i++) if (/^totaux?$/i.test(String(b[i][0]).trim())) return i + 1;
+  const b = sh.getRange(1, 1, sh.getLastRow(), Math.min(8, sh.getLastColumn())).getValues();
+  for (let i = SUIVI_L.debut; i < b.length; i++) if (b[i].some(x => /^totaux?$/i.test(String(x).trim()))) return i + 1;
   return 0;
 }
 
@@ -133,6 +144,7 @@ function suivi_preparer() {
     }
     ajoutees.push(a.groupe.replace(/\n/g, ' ') + ' (' + n + ')');
   });
+  suivi_preparerEtat_(sh, ajoutees);
   // Colonnes techniques de fin : lien en largeur raisonnable, clé discrète
   const map = suivi_colonnes_(sh);
   if (map[suivi_norm_('Clé formulaire')]) sh.getRange(1, map[suivi_norm_('Clé formulaire')], sh.getMaxRows(), 1).setFontColor('#9e9e9e');
@@ -140,6 +152,36 @@ function suivi_preparer() {
   if (map[suivi_norm_('Dernière modif.')]) sh.getRange(SUIVI_L.debut, map[suivi_norm_('Dernière modif.')], 200, 1).setNumberFormat('dd/MM/yyyy HH:mm');
   Logger.log(ajoutees.length ? 'Colonnes ajoutées : ' + ajoutees.join(', ') : 'Colonnes déjà en place');
   return ajoutees;
+}
+
+function suivi_preparerEtat_(sh, ajoutees) {
+  let map = suivi_colonnes_(sh);
+  let col = map[suivi_norm_(SUIVI_CLE_ETAT)];
+  if (!col && SUIVI_L.cle) {
+    // colonne ajoutée à la main : repérée par son titre (« État… ») et identifiée dans la ligne technique
+    const t = sh.getRange(SUIVI_L.entete, 1, 1, sh.getLastColumn()).getValues()[0]
+      .map(x => suivi_norm_(x).normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+    const g = sh.getRange(SUIVI_L.groupe, 1, 1, sh.getLastColumn()).getValues()[0]
+      .map(x => suivi_norm_(x).normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+    let i = t.findIndex(x => /^etat/.test(x));
+    if (i < 0) i = g.findIndex(x => /^etat/.test(x));
+    if (i < 0) return;
+    col = i + 1;
+    sh.getRange(SUIVI_L.cle, col).setValue(SUIVI_CLE_ETAT).setFontColor('#9e9e9e').setFontSize(8).setBackground('#eeeeee');
+    ajoutees.push("clé « État de l'inscription »");
+  }
+  if (!col) return;
+  const tot = suivi_ligneTotaux_(sh);
+  const fin = tot ? tot - 2 : SUIVI_L.debut + 99;
+  const zone = sh.getRange(SUIVI_L.debut, col, fin - SUIVI_L.debut + 1, 1);
+  zone.setDataValidation(SpreadsheetApp.newDataValidation()
+    .requireValueInList(SUIVI_ETATS.map(e => e[0]), true).setAllowInvalid(false)
+    .setHelpText("Choisir l'état d'avancement de l'inscription").build());
+  // Couleur selon l'état (on remplace seulement nos propres règles sur cette colonne)
+  const regles = sh.getConditionalFormatRules().filter(r => !r.getRanges().some(rg => rg.getColumn() === col && rg.getNumColumns() === 1));
+  SUIVI_ETATS.forEach(e => regles.push(SpreadsheetApp.newConditionalFormatRule()
+    .whenTextEqualTo(e[0]).setBackground(e[1]).setRanges([zone]).build()));
+  sh.setConditionalFormatRules(regles);
 }
 
 function suivi_lettre_(n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
@@ -308,6 +350,8 @@ function suivi_ecrire_(enregistrements) {
     } else maj++;
     const ligne = SUIVI_L.debut + i;
     const cellules = suivi_cellules_(d, P, ligne);
+    const colEtat = map[suivi_norm_(SUIVI_CLE_ETAT)];
+    if (colEtat && !String(grille[i][colEtat - 1]).replace(/^'/, '').trim()) cellules[SUIVI_CLE_ETAT] = SUIVI_ETATS[0][0];
     Object.keys(cellules).forEach(t => {
       const col = map[suivi_norm_(t)];
       if (!col) return;
