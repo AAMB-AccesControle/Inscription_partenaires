@@ -16,8 +16,11 @@
 
 const SUIVI_ID_DEFAUT = '1MW1HzBl027UGr59wONRgYjOn7iZ-6miXNLXReVQ9MFM';
 const SUIVI_FEUILLE_DEFAUT = 'Retours des Convention  2027';
-const SUIVI_LIGNE_ENTETE = 2;      // ligne des intitulés de colonnes
-const SUIVI_PREMIERE_LIGNE = 3;    // première ligne de données
+/* Ligne technique masquée (tout en haut) : un identifiant fixe par colonne.
+   Le script ne lit QUE cette ligne : les titres visibles peuvent être renommés librement.
+   Sans elle (ancien tableau), il se repère sur les titres de la ligne 2 et la crée au 1er passage. */
+const SUIVI_MARQUEUR = '§CLÉS';
+let SUIVI_L = { cle: 0, groupe: 1, entete: 2, debut: 3 };   // mis à jour par suivi_disposition_()
 
 /* Colonnes ajoutées au tableau d'origine : [groupe (ligne 1), intitulés…, placées après l'intitulé]  */
 const SUIVI_AJOUTS = [
@@ -51,8 +54,35 @@ function suivi_ouvrir_() {
   return sh;
 }
 
+function suivi_disposition_(sh) {
+  const a = sh.getRange(1, 1, 4, 1).getValues().map(r => String(r[0]).trim());
+  const k = a.indexOf(SUIVI_MARQUEUR);
+  SUIVI_L = k >= 0 ? { cle: k + 1, groupe: k + 2, entete: k + 3, debut: k + 4 } : { cle: 0, groupe: 1, entete: 2, debut: 3 };
+  return SUIVI_L;
+}
+
+/* Crée la ligne technique (une seule fois) à partir des titres actuels */
+function suivi_creerLigneCles_(sh) {
+  if (suivi_disposition_(sh).cle) return false;
+  const w = sh.getLastColumn();
+  const titres = sh.getRange(2, 1, 1, w).getValues()[0];
+  sh.insertRowBefore(1);
+  titres[0] = SUIVI_MARQUEUR;
+  sh.getRange(1, 1, 1, w).setValues([titres.map(t => suivi_texte_(String(t).replace(/\s+/g, ' ').trim()))])
+    .setFontColor('#9e9e9e').setFontSize(8).setFontWeight('normal').setBackground('#eeeeee').setWrap(false);
+  try { sh.setFrozenRows(3); } catch (e) { /* figeage impossible (cellules fusionnées) : sans effet sur la synchro */ }
+  sh.hideRows(1);
+  try {
+    const pr = sh.getRange(1, 1, 1, sh.getMaxColumns()).protect();
+    pr.setDescription('Identifiants techniques du formulaire (ne pas modifier)').setWarningOnly(true);
+  } catch (e) { /* protection facultative */ }
+  suivi_disposition_(sh);
+  return true;
+}
+
 function suivi_colonnes_(sh) {
-  const entetes = sh.getRange(SUIVI_LIGNE_ENTETE, 1, 1, sh.getLastColumn()).getValues()[0];
+  suivi_disposition_(sh);
+  const entetes = sh.getRange(SUIVI_L.cle || SUIVI_L.entete, 1, 1, sh.getLastColumn()).getValues()[0];
   const map = {};
   entetes.forEach((h, i) => { const k = suivi_norm_(h); if (k && !map[k]) map[k] = i + 1; });
   return map;
@@ -61,7 +91,7 @@ function suivi_colonnes_(sh) {
 /* Ligne « Totaux » (colonne B) : les données s'arrêtent 2 lignes au-dessus */
 function suivi_ligneTotaux_(sh) {
   const b = sh.getRange(1, 2, sh.getLastRow(), 1).getValues();
-  for (let i = SUIVI_PREMIERE_LIGNE; i < b.length; i++) if (/^totaux?$/i.test(String(b[i][0]).trim())) return i + 1;
+  for (let i = SUIVI_L.debut; i < b.length; i++) if (/^totaux?$/i.test(String(b[i][0]).trim())) return i + 1;
   return 0;
 }
 
@@ -71,6 +101,7 @@ function suivi_ligneTotaux_(sh) {
 function suivi_preparer() {
   const sh = suivi_ouvrir_();
   const ajoutees = [];
+  if (suivi_creerLigneCles_(sh)) ajoutees.push('ligne technique masquée');
   SUIVI_AJOUTS.forEach(a => {
     let map = suivi_colonnes_(sh);
     if (map[suivi_norm_(a.titres[0])]) return;               // déjà en place
@@ -79,20 +110,21 @@ function suivi_preparer() {
     const n = a.titres.length;
     let col;
     if (a.apres || a.fin) { sh.insertColumnsAfter(ref, n); col = ref + 1; } else { sh.insertColumnsBefore(ref, n); col = ref; }
-    const g = sh.getRange(1, col, 1, n);
+    const g = sh.getRange(SUIVI_L.groupe, col, 1, n);
     try { g.breakApart(); } catch (e) { /* rien à défusionner */ }
     g.clearContent();
-    sh.getRange(1, col).setValue(a.groupe);
+    sh.getRange(SUIVI_L.groupe, col).setValue(a.groupe);
     if (n > 1) g.merge();
     g.setHorizontalAlignment('center').setFontWeight('bold').setWrap(true);
-    sh.getRange(SUIVI_LIGNE_ENTETE, col, 1, n).setValues([a.titres]).setFontWeight('bold').setWrap(true).setHorizontalAlignment('center');
+    sh.getRange(SUIVI_L.entete, col, 1, n).setValues([a.titres]).setFontWeight('bold').setWrap(true).setHorizontalAlignment('center');
+    if (SUIVI_L.cle) sh.getRange(SUIVI_L.cle, col, 1, n).setValues([a.titres]).setFontColor('#9e9e9e').setFontSize(8).setFontWeight('normal').setBackground('#eeeeee');
     const tot = suivi_ligneTotaux_(sh);
     if (tot) {
       const last = tot - 2;
       const f = a.titres.map((t, i) => {
         if (!a.total) return '';
         const L = suivi_lettre_(col + i);
-        return '=SUM(' + L + SUIVI_PREMIERE_LIGNE + ':' + L + last + ')';
+        return '=SUM(' + L + SUIVI_L.debut + ':' + L + last + ')';
       });
       sh.getRange(tot, col, 1, n).setValues([f]);
     }
@@ -101,8 +133,8 @@ function suivi_preparer() {
   // Colonnes techniques de fin : lien en largeur raisonnable, clé discrète
   const map = suivi_colonnes_(sh);
   if (map[suivi_norm_('Clé formulaire')]) sh.getRange(1, map[suivi_norm_('Clé formulaire')], sh.getMaxRows(), 1).setFontColor('#9e9e9e');
-  if (map[suivi_norm_('Remise anticipée')]) sh.getRange(SUIVI_PREMIERE_LIGNE, map[suivi_norm_('Remise anticipée')], 200, 1).setNumberFormat('#,##0 "€"');
-  if (map[suivi_norm_('Dernière modif.')]) sh.getRange(SUIVI_PREMIERE_LIGNE, map[suivi_norm_('Dernière modif.')], 200, 1).setNumberFormat('dd/MM/yyyy HH:mm');
+  if (map[suivi_norm_('Remise anticipée')]) sh.getRange(SUIVI_L.debut, map[suivi_norm_('Remise anticipée')], 200, 1).setNumberFormat('#,##0 "€"');
+  if (map[suivi_norm_('Dernière modif.')]) sh.getRange(SUIVI_L.debut, map[suivi_norm_('Dernière modif.')], 200, 1).setNumberFormat('dd/MM/yyyy HH:mm');
   Logger.log(ajoutees.length ? 'Colonnes ajoutées : ' + ajoutees.join(', ') : 'Colonnes déjà en place');
   return ajoutees;
 }
@@ -242,12 +274,12 @@ function suivi_ecrire_(enregistrements) {
   const colSoc = map[suivi_norm_('Raison sociale')];
 
   let tot = suivi_ligneTotaux_(sh);
-  let derniere = tot ? tot - 2 : Math.max(sh.getLastRow(), SUIVI_PREMIERE_LIGNE);
+  let derniere = tot ? tot - 2 : Math.max(sh.getLastRow(), SUIVI_L.debut);
   const nbCol = sh.getLastColumn();
-  let nbLig = derniere - SUIVI_PREMIERE_LIGNE + 1;
+  let nbLig = derniere - SUIVI_L.debut + 1;
 
   const lire = () => {
-    const rg = sh.getRange(SUIVI_PREMIERE_LIGNE, 1, nbLig, nbCol);
+    const rg = sh.getRange(SUIVI_L.debut, 1, nbLig, nbCol);
     const val = rg.getValues(), fx = rg.getFormulas();
     return val.map((r, i) => r.map((x, j) => fx[i][j] ? fx[i][j] : suivi_texte_(x)));
   };
@@ -271,7 +303,7 @@ function suivi_ecrire_(enregistrements) {
       }
       crees++;
     } else maj++;
-    const ligne = SUIVI_PREMIERE_LIGNE + i;
+    const ligne = SUIVI_L.debut + i;
     const cellules = suivi_cellules_(d, P, ligne);
     Object.keys(cellules).forEach(t => {
       const col = map[suivi_norm_(t)];
@@ -297,7 +329,7 @@ function suivi_ecrire_(enregistrements) {
     let fin = k;
     while (fin + 1 < cols.length && cols[fin + 1] === cols[fin] + 1) fin++;
     const c0 = cols[k], n = cols[fin] - c0 + 1;
-    sh.getRange(SUIVI_PREMIERE_LIGNE, c0, nbLig, n).setValues(grille.map(r => r.slice(c0 - 1, c0 - 1 + n)));
+    sh.getRange(SUIVI_L.debut, c0, nbLig, n).setValues(grille.map(r => r.slice(c0 - 1, c0 - 1 + n)));
     k = fin + 1;
   }
   return { crees: crees, maj: maj };
