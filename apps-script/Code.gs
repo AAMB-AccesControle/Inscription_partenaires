@@ -246,6 +246,8 @@ function sendConfirmationEmail(data) {
     // Le rectificatif en premier : c'est la nouveauté du message
     ajouterPdf(data.pdfCorrectionBase64, 'Bon_de_commande_RECTIFICATIF_' + societe + '.pdf');
     ajouterPdf(data.pdfBase64, (isUpdate ? 'Bon_de_commande_COMPLET_' : 'Bon_de_Commande_') + societe + '.pdf');
+    // Documents fixes (étiquettes colis…) hébergés à côté du formulaire sur GitHub Pages
+    piecesJointesFixes_().forEach(b => attachments.push(b));
 
     MailApp.sendEmail({ to: recipient, cc: emailCopie_(), replyTo: contact, subject: subject, htmlBody: htmlBody, attachments: attachments, name: P.titre || "AAMB" });
     Logger.log("✅ Email envoyé à " + recipient + " (" + attachments.length + " PJ)");
@@ -276,6 +278,40 @@ function emailCopie_() {
     }
   } catch (err) { Logger.log('emailCopie : ' + err); }
   return EMAIL_COPIE_DEFAUT;
+}
+
+/* Documents joints à chaque email : feuille Paramètres (piecesJointes), noms de fichiers
+   séparés par des virgules, déposés à la racine du dépôt GitHub (servis par GitHub Pages).
+   Seuls des noms de fichiers simples sont acceptés (pas de chemin ni d'adresse externe). */
+const PJ_BASE_URL = 'https://aamb-accescontrole.github.io/Inscription_partenaires/';
+const PJ_DEFAUT = 'etiquette_insertions_sacoches_lots.pdf, etiquette_stand.pdf';
+
+function piecesJointesFixes_() {
+  let liste = PJ_DEFAUT;
+  try {
+    const sp = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Paramètres');
+    if (sp && sp.getLastRow() > 1) {
+      sp.getRange(2, 1, sp.getLastRow() - 1, 3).getValues().forEach(r => { if (String(r[2]).trim() === 'piecesJointes') liste = String(r[1]); });
+    }
+  } catch (err) { Logger.log('piecesJointes : ' + err); }
+  const noms = liste.split(/[,;\n]+/).map(n => n.trim()).filter(n => /^[\w.\- ]+\.pdf$/i.test(n) && n.indexOf('..') < 0);
+  if (!noms.length) return [];
+  const cache = CacheService.getScriptCache();
+  const blobs = [];
+  noms.forEach(nom => {
+    try {
+      const cle = 'pj_' + nom;
+      const enCache = cache.get(cle);
+      if (enCache) { blobs.push(Utilities.newBlob(Utilities.base64Decode(enCache), 'application/pdf', nom)); return; }
+      const rep = UrlFetchApp.fetch(PJ_BASE_URL + encodeURIComponent(nom), { muteHttpExceptions: true, followRedirects: true });
+      if (rep.getResponseCode() !== 200) { Logger.log('⚠️ PJ introuvable (' + rep.getResponseCode() + ') : ' + nom); return; }
+      const blob = rep.getBlob().setName(nom).setContentType('application/pdf');
+      blobs.push(blob);
+      const b64 = Utilities.base64Encode(blob.getBytes());
+      if (b64.length < 95000) cache.put(cle, b64, 21600); // le cache n'accepte que ~100 Ko par entrée
+    } catch (err) { Logger.log('❌ PJ ' + nom + ' : ' + err); }
+  });
+  return blobs;
 }
 
 function base64ToBlob(base64Data, contentType, fileName) {

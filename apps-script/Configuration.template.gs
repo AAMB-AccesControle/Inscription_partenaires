@@ -45,7 +45,8 @@ var CFG_PARAMS = [
   ['dateLimiteRemise', 'Remise accordée pour une inscription AVANT le (date)'],
   ['libelleRemise', 'Libellé de la remise (récap et bon de commande)'],
   ['mentionPaiement', 'Mention de paiement (bon de commande et email)'],
-  ['texteCachet', 'Texte de la case cachet (bon de commande)']
+  ['texteCachet', 'Texte de la case cachet (bon de commande)'],
+  ['piecesJointes', 'Documents joints à l\'email (fichiers PDF déposés sur GitHub, séparés par des virgules)']
 ];
 
 /* Questions actuelles du formulaire (copie de config-defaut.js) :
