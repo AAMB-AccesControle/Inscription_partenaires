@@ -16,6 +16,7 @@
 
 const SUIVI_ID_DEFAUT = '1MW1HzBl027UGr59wONRgYjOn7iZ-6miXNLXReVQ9MFM';
 const SUIVI_FEUILLE_DEFAUT = 'Retours des Convention  2027';
+const SUIVI_FEUILLE_GID = 695851677;   // identifiant interne de l'onglet : il ne change pas quand on le renomme
 /* Ligne technique masquée (tout en haut) : un identifiant fixe par colonne.
    Le script ne lit QUE cette ligne : les titres visibles peuvent être renommés librement.
    Sans elle (ancien tableau), il se repère sur les titres de la ligne 2 et la crée au 1er passage. */
@@ -32,7 +33,8 @@ const SUIVI_AJOUTS = [
 
 function suivi_config_() {
   const p = PropertiesService.getScriptProperties();
-  return { id: p.getProperty('SUIVI_ID') || SUIVI_ID_DEFAUT, feuille: p.getProperty('SUIVI_FEUILLE') || SUIVI_FEUILLE_DEFAUT };
+  return { id: p.getProperty('SUIVI_ID') || SUIVI_ID_DEFAUT, feuille: p.getProperty('SUIVI_FEUILLE') || SUIVI_FEUILLE_DEFAUT,
+           gid: Number(p.getProperty('SUIVI_GID') || SUIVI_FEUILLE_GID) };
 }
 
 function suivi_norm_(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
@@ -49,8 +51,9 @@ function suivi_personne_(nom, email) {
 function suivi_ouvrir_() {
   const c = suivi_config_();
   const ss = SpreadsheetApp.openById(c.id);
-  const sh = ss.getSheetByName(c.feuille);
-  if (!sh) throw new Error('Feuille « ' + c.feuille + ' » introuvable dans le tableau de suivi');
+  // 1) par identifiant d'onglet (résiste au renommage), 2) par nom
+  const sh = ss.getSheets().filter(s => s.getSheetId() === c.gid)[0] || ss.getSheetByName(c.feuille);
+  if (!sh) throw new Error('Onglet du tableau de suivi introuvable (gid ' + c.gid + ' / « ' + c.feuille + ' »)');
   return sh;
 }
 
