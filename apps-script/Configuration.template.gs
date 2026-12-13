@@ -367,6 +367,18 @@ function cfg_appliquerCouleurs(sh) {
 
 /* Ajout ponctuel (déc. 2026) : mention « destinataire de l'email » dans le bloc
    Contact référent (texte d'information inséré sous le titre + bulle « ? »). */
+/* Nombre maximum de représentants saisissables dans le formulaire (ligne id « rep ») */
+function cfg_maxParticipants(n) {
+  n = Number(n) || 30;
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CFG_SHEET);
+  var ids = sh.getRange(2, CFG_COL.id, sh.getLastRow() - 1, 1).getValues();
+  var i = ids.findIndex(function (r) { return String(r[0]).trim() === 'rep'; });
+  if (i < 0) throw new Error('Ligne « rep » (Représentants) introuvable dans Configuration');
+  sh.getRange(i + 2, CFG_COL.max).setValue(n);
+  cfg_viderCache();
+  Logger.log('Représentants : maximum ' + n + ' (ligne ' + (i + 2) + ')');
+}
+
 function cfg_ajoutMentionContact() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(CFG_SHEET);

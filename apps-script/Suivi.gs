@@ -70,7 +70,7 @@ function suivi_ouvrir_() {
 
 function suivi_disposition_(sh) {
   const zone = sh.getRange(1, 1, 4, Math.min(15, sh.getLastColumn())).getValues();
-  const k = zone.findIndex(r => r.some(x => String(x).trim() === SUIVI_MARQUEUR));
+  const k = zone.findIndex(r => r.some(x => String(x).trim().indexOf(SUIVI_MARQUEUR) === 0));
   SUIVI_L = k >= 0 ? { cle: k + 1, groupe: k + 2, entete: k + 3, debut: k + 4 } : { cle: 0, groupe: 1, entete: 2, debut: 3 };
   return SUIVI_L;
 }
@@ -81,7 +81,7 @@ function suivi_creerLigneCles_(sh) {
   const w = sh.getLastColumn();
   const titres = sh.getRange(2, 1, 1, w).getValues()[0];
   sh.insertRowBefore(1);
-  titres[0] = SUIVI_MARQUEUR;
+  titres[0] = (SUIVI_MARQUEUR + ' ' + String(titres[0]).replace(/\s+/g, ' ')).trim();
   sh.getRange(1, 1, 1, w).setValues([titres.map(t => suivi_texte_(String(t).replace(/\s+/g, ' ').trim()))])
     .setFontColor('#9e9e9e').setFontSize(8).setFontWeight('normal').setBackground('#eeeeee').setWrap(false);
   try { sh.setFrozenRows(3); } catch (e) { /* figeage impossible (cellules fusionnées) : sans effet sur la synchro */ }
@@ -96,7 +96,8 @@ function suivi_creerLigneCles_(sh) {
 
 function suivi_colonnes_(sh) {
   suivi_disposition_(sh);
-  const entetes = sh.getRange(SUIVI_L.cle || SUIVI_L.entete, 1, 1, sh.getLastColumn()).getValues()[0];
+  const entetes = sh.getRange(SUIVI_L.cle || SUIVI_L.entete, 1, 1, sh.getLastColumn()).getValues()[0]
+    .map(h => String(h).replace(SUIVI_MARQUEUR, '').trim());   // la cellule du marqueur peut aussi porter une clé
   const map = {};
   entetes.forEach((h, i) => { const k = suivi_norm_(h); if (k && !map[k]) map[k] = i + 1; });
   return map;
@@ -145,6 +146,8 @@ function suivi_preparer() {
     ajoutees.push(a.groupe.replace(/\n/g, ' ') + ' (' + n + ')');
   });
   suivi_preparerEtat_(sh, ajoutees);
+  suivi_retirerColonnesParticipants_(sh, ajoutees);
+  suivi_feuilleParticipants_(sh.getParent());
   // Colonnes techniques de fin : lien en largeur raisonnable, clé discrète
   const map = suivi_colonnes_(sh);
   if (map[suivi_norm_('Clé formulaire')]) sh.getRange(1, map[suivi_norm_('Clé formulaire')], sh.getMaxRows(), 1).setFontColor('#9e9e9e');
@@ -167,7 +170,8 @@ function suivi_preparerEtat_(sh, ajoutees) {
     if (i < 0) i = g.findIndex(x => /^etat/.test(x));
     if (i < 0) return;
     col = i + 1;
-    sh.getRange(SUIVI_L.cle, col).setValue(SUIVI_CLE_ETAT).setFontColor('#9e9e9e').setFontSize(8).setBackground('#eeeeee');
+    const ancien = String(sh.getRange(SUIVI_L.cle, col).getValue());
+    sh.getRange(SUIVI_L.cle, col).setValue((ancien.indexOf(SUIVI_MARQUEUR) === 0 ? SUIVI_MARQUEUR + ' ' : '') + SUIVI_CLE_ETAT).setFontColor('#9e9e9e').setFontSize(8).setBackground('#eeeeee');
     ajoutees.push("clé « État de l'inscription »");
   }
   if (!col) return;
@@ -182,6 +186,136 @@ function suivi_preparerEtat_(sh, ajoutees) {
   SUIVI_ETATS.forEach(e => regles.push(SpreadsheetApp.newConditionalFormatRule()
     .whenTextEqualTo(e[0]).setBackground(e[1]).setRanges([zone]).build()));
   sh.setConditionalFormatRules(regles);
+}
+
+/* Les participants ont leur propre onglet : suppression des blocs « Participant 1…5 » du tableau général */
+function suivi_retirerColonnesParticipants_(sh, ajoutees) {
+  const map = suivi_colonnes_(sh);
+  const cles = [];
+  for (let p = 1; p <= 5; p++) cles.push('Prénom NOM <E-mail> P' + p, 'Prénom NOM P' + p, 'n° Tel P' + p);
+  cles.push('n° Tel5');
+  const cols = [...new Set(cles.map(k => map[suivi_norm_(k)]).filter(Boolean))].sort((a, b) => b - a);
+  if (!cols.length) return;
+  // libère les fusions de la ligne des groupes sur ces colonnes avant suppression
+  cols.forEach(c => { try { sh.getRange(SUIVI_L.groupe, c).breakApart(); } catch (e) { /* non fusionnée */ } });
+  let i = 0;
+  while (i < cols.length) {                      // suppression par paquets contigus, de droite à gauche
+    let j = i;
+    while (j + 1 < cols.length && cols[j + 1] === cols[j] - 1) j++;
+    sh.deleteColumns(cols[j], cols[i] - cols[j] + 1);
+    i = j + 1;
+  }
+  ajoutees.push(cols.length + ' colonnes participants retirées (onglet Participants)');
+}
+
+/* ---------------------------------------------------------------------
+   Onglet « Participants » : une ligne par personne, sans limite.
+   Lien avec la société : « Clé formulaire » (même clé que le tableau général)
+   + « ID participant » = clé-rang. Colonnes ajoutées à la main conservées.
+   --------------------------------------------------------------------- */
+const PART_NOM_DEFAUT = 'Participants';
+const PART_COLONNES = ['Clé formulaire', 'ID participant', "Etat de l'inscription", 'Raison sociale', 'N°', 'NOM Prénom', 'Téléphone', 'Email', 'Dernière modif.'];
+
+function suivi_feuilleParticipants_(ss) {
+  const props = PropertiesService.getScriptProperties();
+  const gid = Number(props.getProperty('SUIVI_PART_GID') || 0);
+  let sh = gid ? ss.getSheets().filter(s => s.getSheetId() === gid)[0] : null;
+  if (!sh) sh = ss.getSheetByName(PART_NOM_DEFAUT);
+  if (!sh) {
+    const principal = suivi_ouvrir_();
+    sh = ss.insertSheet(PART_NOM_DEFAUT, principal.getIndex());   // juste après le tableau général
+    sh.getRange(1, 1, 1, PART_COLONNES.length).setValues([PART_COLONNES.map(suivi_texte_)])
+      .setFontColor('#9e9e9e').setFontSize(8).setBackground('#eeeeee');
+    sh.getRange(1, 1).setValue(SUIVI_MARQUEUR + ' ' + PART_COLONNES[0]);
+    sh.getRange(2, 1, 1, PART_COLONNES.length).setValues([PART_COLONNES])
+      .setFontWeight('bold').setBackground('#0a4c6a').setFontColor('#ffffff').setWrap(true).setVerticalAlignment('middle');
+    sh.setFrozenRows(2);
+    sh.hideRows(1);
+    const larg = [110, 140, 230, 220, 40, 220, 130, 250, 130];
+    larg.forEach((w, i) => sh.setColumnWidth(i + 1, w));
+    sh.getRange('A:B').setFontColor('#9e9e9e');
+    sh.getRange('I:I').setNumberFormat('dd/MM/yyyy HH:mm');
+    try { sh.getRange(1, 1, sh.getMaxRows(), PART_COLONNES.length).createFilter(); } catch (e) { /* filtre facultatif */ }
+    try { sh.getRange(1, 1, 1, sh.getMaxColumns()).protect().setDescription('Identifiants techniques (ne pas modifier)').setWarningOnly(true); } catch (e) { /* facultatif */ }
+  }
+  props.setProperty('SUIVI_PART_GID', String(sh.getSheetId()));
+  return sh;
+}
+
+function suivi_participants_(principal, mapP, enregistrements) {
+  const sh = suivi_feuilleParticipants_(principal.getParent());
+  // Carte des colonnes par la ligne technique (1re cellule : marqueur + clé)
+  const w = Math.max(sh.getLastColumn(), PART_COLONNES.length);
+  const cles = sh.getRange(1, 1, 1, w).getValues()[0].map((x, i) => i === 0 ? String(x).replace(SUIVI_MARQUEUR, '').trim() : x);
+  const col = {}; cles.forEach((k, i) => { const n = suivi_norm_(k); if (n && !col[n]) col[n] = i + 1; });
+  const C = k => col[suivi_norm_(k)];
+  if (!C('Clé formulaire') || !C('ID participant')) throw new Error('Onglet Participants : ligne technique absente');
+
+  const debut = 3, nb = Math.max(0, sh.getLastRow() - debut + 1);
+  let lignes = [];
+  if (nb) {
+    const rg = sh.getRange(debut, 1, nb, w), val = rg.getValues(), fx = rg.getFormulas();
+    lignes = val.map((r, i) => r.map((x, j) => fx[i][j] ? fx[i][j] : suivi_texte_(x)));
+  }
+  const brut = x => String(x == null ? '' : x).replace(/^'/, '').trim();
+  // Formule « État » : lit la colonne d'état du tableau général (suit les déplacements/renommages)
+  const cEtat = mapP[suivi_norm_(SUIVI_CLE_ETAT)], cCle = mapP[suivi_norm_('Clé formulaire')];
+  const nomP = "'" + principal.getName().replace(/'/g, "''") + "'!";
+  const etat = r => (cEtat && cCle)
+    ? '=IFERROR(INDEX(' + nomP + suivi_lettre_(cEtat) + ':' + suivi_lettre_(cEtat) + ',MATCH($' + suivi_lettre_(C('Clé formulaire')) + r + ',' + nomP + suivi_lettre_(cCle) + ':' + suivi_lettre_(cCle) + ',0)),"")'
+    : '';
+
+  let ajout = 0, maj = 0, retire = 0;
+  enregistrements.forEach(d => {
+    const token = String(d.token || '').trim();
+    if (!token) return;
+    const reps = suivi_representants_(d);
+    const ids = reps.map((r, i) => token + '-' + String(i + 1).padStart(2, '0'));
+    const simpl = x => brut(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+    // Rapprochement des lignes existantes : même email, sinon même nom, sinon même rang
+    const dispo = new Set(lignes.map((l, j) => brut(l[C('Clé formulaire') - 1]) === token ? j : -1).filter(j => j >= 0));
+    const attribue = reps.map(() => -1);
+    const chercher = (i, test) => { if (attribue[i] >= 0) return; for (const j of dispo) if (test(lignes[j])) { attribue[i] = j; dispo.delete(j); return; } };
+    reps.forEach((r, i) => { if (r.mail) chercher(i, l => C('Email') && simpl(l[C('Email') - 1]) === simpl(r.mail)); });
+    reps.forEach((r, i) => { if (r.nom) chercher(i, l => C('NOM Prénom') && simpl(l[C('NOM Prénom') - 1]) === simpl(r.nom)); });
+    reps.forEach((r, i) => chercher(i, l => brut(l[C('ID participant') - 1]) === ids[i]));
+    // lignes non rapprochées de cette société = personnes retirées
+    const aRetirer = new Set(dispo);
+    retire += aRetirer.size;
+    const garde = lignes.map((l, j) => !aRetirer.has(j));
+    reps.forEach((r, i) => {
+      let k = attribue[i];
+      if (k < 0) {
+        // nouvelle personne : après la dernière ligne de la même société, sinon à la fin
+        let pos = -1; lignes.forEach((l, j) => { if (garde[j] && brut(l[C('Clé formulaire') - 1]) === token) pos = j; });
+        const vide = new Array(w).fill('');
+        if (pos < 0) { lignes.push(vide); garde.push(true); k = lignes.length - 1; }
+        else {
+          lignes.splice(pos + 1, 0, vide); garde.splice(pos + 1, 0, true); k = pos + 1;
+          for (let x = 0; x < attribue.length; x++) if (attribue[x] > pos) attribue[x]++;
+        }
+        ajout++;
+      } else maj++;
+      const L = lignes[k];
+      const set = (cle, v) => { const c = C(cle); if (c) L[c - 1] = suivi_texte_(v); };
+      set('Clé formulaire', token);
+      set('ID participant', ids[i]);
+      set('Raison sociale', String(d.companyName || '').replace(/\./g, '').replace(/\s+/g, ' ').trim());
+      set('N°', i + 1);
+      set('NOM Prénom', r.nom);
+      set('Téléphone', r.tel ? "'" + r.tel : '');
+      set('Email', r.mail);
+      set('Dernière modif.', suivi_date_(d.timestamp));
+    });
+    lignes = lignes.filter((l, j) => garde[j]);
+  });
+  // formules d'état recalculées pour toutes les lignes (positions à jour)
+  if (C("Etat de l'inscription")) lignes.forEach((l, i) => { if (brut(l[C('Clé formulaire') - 1])) l[C("Etat de l'inscription") - 1] = etat(debut + i); });
+
+  if (lignes.length) sh.getRange(debut, 1, lignes.length, w).setValues(lignes);
+  const reste = nb - lignes.length;
+  if (reste > 0) sh.getRange(debut + lignes.length, 1, reste, w).clearContent();
+  return { ajoutes: ajout, maj: maj, retires: retire, total: lignes.length };
 }
 
 function suivi_lettre_(n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
@@ -252,23 +386,23 @@ function suivi_cellules_(d, P, ligne) {
     'Clé formulaire': v('token')
   };
 
-  // Participants : 5 colonnes dans le tableau, les suivants vont dans « Autres participants »
-  const reps = [];
-  for (let i = 1; i <= 20; i++) {
-    const nom = String(v('repName' + i)).trim(), mail = String(v('repEmail' + i)).trim(), tel = String(v('repPhone' + i)).trim();
-    if (nom || mail || tel) reps.push({ nom: nom, mail: mail, tel: tel });
-  }
-  const telP = ['n° Tel P1', 'n° Tel P2', 'n° Tel5', 'n° Tel P4', 'n° Tel P5'];
-  for (let i = 0; i < 5; i++) {
-    const r = reps[i] || {};
-    c['Prénom NOM <E-mail> P' + (i + 1)] = suivi_personne_(r.nom, r.mail);
-    c[telP[i]] = suivi_tel_(r.tel);
-  }
-  c['Nb P'] = reps.length;
-  const autres = reps.slice(5).map(r => suivi_personne_(r.nom, r.mail) + (r.tel ? ' ' + r.tel : ''));
-  if (String(v('otherPeople')).trim()) autres.push(String(v('otherPeople')).trim());
-  c['Autres participants'] = autres.join('\n');
+  // Participants : détaillés dans l'onglet « Participants » (une ligne par personne) ; ici le nombre seulement
+  c['Nb P'] = suivi_representants_(d).length;
+  c['Autres participants'] = String(v('otherPeople')).trim();
   return c;
+}
+
+/* Représentants déclarés dans le formulaire (repName1…, sans limite de nombre) */
+function suivi_representants_(d) {
+  const reps = [];
+  Object.keys(d).forEach(k => {
+    const m = /^rep(Name|Email|Phone)(\d+)$/.exec(k);
+    if (!m) return;
+    const i = Number(m[2]);
+    reps[i] = reps[i] || { rang: i, nom: '', mail: '', tel: '' };
+    reps[i][{ Name: 'nom', Email: 'mail', Phone: 'tel' }[m[1]]] = String(d[k] == null ? '' : d[k]).trim();
+  });
+  return reps.filter(r => r && (r.nom || r.mail || r.tel)).sort((a, b) => a.rang - b.rang);
 }
 
 /* Texte forcé (apostrophe) : évite qu'un téléphone perde son 0 ou qu'un texte devienne formule/date */
@@ -358,15 +492,6 @@ function suivi_ecrire_(enregistrements) {
       grille[i][col - 1] = suivi_texte_(cellules[t]);
       geres[col] = true;
     });
-    // Noms des participants : formule du tableau d'origine (texte avant « < »)
-    for (let p = 1; p <= 5; p++) {
-      const cs = map[suivi_norm_('Prénom NOM <E-mail> P' + p)], cn = map[suivi_norm_('Prénom NOM P' + p)];
-      if (cs && cn) {
-        const L = suivi_lettre_(cs);
-        grille[i][cn - 1] = '=IFERROR(LEFT(' + L + ligne + ',SEARCH("<",' + L + ligne + ')-1),' + L + ligne + ')';
-        geres[cn] = true;
-      }
-    }
   });
 
   // Écriture par blocs de colonnes contiguës (les colonnes manuelles ne sont jamais réécrites)
@@ -379,7 +504,10 @@ function suivi_ecrire_(enregistrements) {
     sh.getRange(SUIVI_L.debut, c0, nbLig, n).setValues(grille.map(r => r.slice(c0 - 1, c0 - 1 + n)));
     k = fin + 1;
   }
-  return { crees: crees, maj: maj };
+  let part = null;
+  try { part = suivi_participants_(sh, map, enregistrements); }
+  catch (err) { Logger.log('⚠️ Onglet Participants non mis à jour : ' + err); }
+  return { crees: crees, maj: maj, participants: part };
 }
 
 /* Lignes de Feuille 1 → objets { clé: valeur } */
@@ -408,7 +536,8 @@ function suivi_synchroniserJeton_(token) {
 function suivi_resynchroniserTout() {
   suivi_preparer();
   const r = suivi_ecrire_(suivi_lireReponses_());
-  const msg = r.crees + ' ligne(s) ajoutée(s), ' + r.maj + ' mise(s) à jour dans le tableau de suivi.';
+  const msg = r.crees + ' ligne(s) ajoutée(s), ' + r.maj + ' mise(s) à jour dans le tableau de suivi'
+    + (r.participants ? ' ; ' + r.participants.total + ' participant(s) dans l\'onglet Participants.' : '.');
   Logger.log(msg);
   try { SpreadsheetApp.getActiveSpreadsheet().toast(msg, 'AAMB Formulaire', 8); } catch (e) { /* éditeur */ }
   return r;

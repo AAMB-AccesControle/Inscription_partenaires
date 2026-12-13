@@ -83,7 +83,7 @@ window.CONFIG_DEFAUT = {
     { type: '3', id: 'billingContactEmail', q: 'Adresse email (comptabilité)', req: true, short: 'Email comptabilité', bc: true },
 
     { type: 'B', q: 'Représentants de votre société présents durant les journées' },
-    { type: '11', id: 'rep', q: 'Représentants', max: 10, short: 'Représentants' },
+    { type: '11', id: 'rep', q: 'Représentants', max: 30, short: 'Représentants' },
     { type: '2', id: 'otherPeople', q: 'Autres personnes présentes sur le stand', short: 'Autres personnes sur le stand', info: 'Prénom NOM, une personne par ligne.' },
 
     { type: 'A', q: '📍 Emplacements et Logistique' },
