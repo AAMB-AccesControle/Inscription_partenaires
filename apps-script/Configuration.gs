@@ -1029,11 +1029,11 @@ var CFG_DEFAUT = {
   {
    "type": "B",
    "q": "Droit à l'image (RGPD)",
-   "info": "L'acceptation de ces conditions est obligatoire pour participer aux Journées Techniques Biomédicales. L'AAMB n'aura pas à éviter de photographier ou de filmer certaines personnes, ni à flouter les images."
+   "info": "L'acceptation de ces conditions est une condition de participation : l'AAMB ne prévoit pas d'éviter de photographier ou de filmer certaines personnes, ni de flouter les images. Conformément au RGPD, toute personne conserve la possibilité de demander ultérieurement le retrait d'une image publiée la concernant, en écrivant à jtb.partenaire@aamb.asso.fr."
   },
   {
    "type": "C",
-   "q": "Des photographies et des vidéos seront réalisées tout au long des Journées Techniques Biomédicales (stands, conférences, ateliers, repas et soirées). En vous inscrivant, vous acceptez que toutes les personnes de votre société présentes à l'événement soient photographiées et filmées, et que ces images soient utilisées librement et sans contrepartie par l'AAMB pour sa communication : site internet, réseaux sociaux, Journal de l'AAMB, lettres d'information, présentations et supports de promotion des prochaines éditions. L'acceptation de ces conditions est obligatoire pour participer."
+   "q": "Des photographies et des vidéos seront réalisées tout au long des Journées Techniques Biomédicales (stands, conférences, ateliers, repas et soirées). En vous inscrivant, vous acceptez que les personnes de votre société présentes à l'événement soient photographiées et filmées, et que ces images soient utilisées sans contrepartie par l'AAMB pour sa communication : site internet, réseaux sociaux, Journal de l'AAMB, lettres d'information, présentations et supports de promotion des prochaines éditions. L'acceptation de ces conditions est obligatoire pour participer. Il appartient à la société inscrite d'en informer les personnes qu'elle envoie ; toute personne qui refuse ces conditions doit être remplacée."
   },
   {
    "type": "8",
@@ -1043,7 +1043,7 @@ var CFG_DEFAUT = {
    "short": "Droit à l'image",
    "options": [
     {
-     "label": "J'accepte, pour moi-même et pour les personnes de ma société présentes à l'événement, d'être photographiés et filmés, et que ces images soient utilisées par l'AAMB dans ses publications et supports de communication. Je m'engage à en informer ces personnes avant l'événement."
+     "label": "J'accepte, pour moi-même et pour les personnes de ma société présentes à l'événement, d'être photographiés et filmés, et que ces images soient utilisées par l'AAMB dans ses publications et supports de communication. Je m'engage à en informer ces personnes avant l'événement et à ne faire participer que des personnes qui acceptent ces conditions."
     }
    ]
   }
