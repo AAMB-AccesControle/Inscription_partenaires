@@ -398,6 +398,19 @@ function cfg_ajoutMentionContact() {
   CacheService.getScriptCache().remove(CFG_CACHE_KEY);
 }
 
+/* Uniformise « Prénom NOM » → « NOM Prénom » dans les questions et textes d'aide */
+function cfg_uniformiserNoms() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CFG_SHEET);
+  var n = 0;
+  [CFG_COL.q, CFG_COL.info].forEach(function (c) {
+    var rg = sh.getRange(2, c, sh.getLastRow() - 1, 1), v = rg.getValues();
+    v.forEach(function (r) { var t = String(r[0]); var u = t.replace(/Pr[ée]nom\s+(et\s+)?NOM/g, 'NOM Prénom').replace(/NOM\s+et\s+Pr[ée]nom/g, 'NOM Prénom'); if (u !== t) { r[0] = u; n++; } });
+    rg.setValues(v);
+  });
+  CacheService.getScriptCache().remove(CFG_CACHE_KEY);
+  Logger.log('NOM Prénom : ' + n + ' texte(s) modifié(s)');
+}
+
 /* Remet les textes du bloc « Droit à l'image » (titre, encadré, case) à ceux du code */
 function cfg_majDroitImage() {
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CFG_SHEET);

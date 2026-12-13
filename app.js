@@ -6,7 +6,7 @@
 'use strict';
 
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxrBpkvroCmgWB-bK0Kt6ZEeNgTUjVcVZMyH8OtTCDsrXIw8PJhrfCgoZWkMoJZ7aM/exec';
-const APP_VERSION = '1.7';
+const APP_VERSION = '1.8';
 const CONFIG_CACHE_KEY = 'aamb_partenaire_config_v1';
 const CONFIG_TIMEOUT_MS = 8000;
 
@@ -448,7 +448,7 @@ function addPerson(id, data) {
   g.className = 'person-group';
   g.innerHTML = `<div class="person-title"><span class="person-number">Personne ${n + 1}</span><button type="button" class="btn-remove-person" title="Supprimer cette personne" aria-label="Supprimer">✕</button></div>
     <div class="inline-fields">
-      <div class="form-group"><label>NOM et Prénom</label><input type="text" class="p-name" autocomplete="off"></div>
+      <div class="form-group"><label>NOM Prénom</label><input type="text" class="p-name" autocomplete="off"></div>
       <div class="form-group"><label>Téléphone</label><input type="tel" class="p-phone" autocomplete="off"></div>
       <div class="form-group"><label>Adresse email</label><input type="email" class="p-email" autocomplete="off"></div>
     </div>`;

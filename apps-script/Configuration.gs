@@ -255,7 +255,7 @@ var CFG_DEFAUT = {
   {
    "type": "1",
    "id": "decisionMakerName",
-   "q": "Prénom NOM",
+   "q": "NOM Prénom",
    "req": true,
    "short": "Responsable",
    "bc": true
@@ -324,7 +324,7 @@ var CFG_DEFAUT = {
   {
    "type": "1",
    "id": "billingContactName",
-   "q": "Prénom NOM",
+   "q": "NOM Prénom",
    "req": true,
    "short": "Référent facturation",
    "bc": true
@@ -360,7 +360,7 @@ var CFG_DEFAUT = {
    "id": "otherPeople",
    "q": "Autres personnes présentes sur le stand",
    "short": "Autres personnes sur le stand",
-   "info": "Prénom NOM, une personne par ligne."
+   "info": "NOM Prénom, une personne par ligne."
   },
   {
    "type": "A",
@@ -1392,6 +1392,19 @@ function cfg_ajoutMentionContact() {
     sh.getRange(ligne + 1, 1, 1, 2).setValues([[mention.q, typeC]]);
   }
   CacheService.getScriptCache().remove(CFG_CACHE_KEY);
+}
+
+/* Uniformise « Prénom NOM » → « NOM Prénom » dans les questions et textes d'aide */
+function cfg_uniformiserNoms() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CFG_SHEET);
+  var n = 0;
+  [CFG_COL.q, CFG_COL.info].forEach(function (c) {
+    var rg = sh.getRange(2, c, sh.getLastRow() - 1, 1), v = rg.getValues();
+    v.forEach(function (r) { var t = String(r[0]); var u = t.replace(/Pr[ée]nom\s+(et\s+)?NOM/g, 'NOM Prénom').replace(/NOM\s+et\s+Pr[ée]nom/g, 'NOM Prénom'); if (u !== t) { r[0] = u; n++; } });
+    rg.setValues(v);
+  });
+  CacheService.getScriptCache().remove(CFG_CACHE_KEY);
+  Logger.log('NOM Prénom : ' + n + ' texte(s) modifié(s)');
 }
 
 /* Remet les textes du bloc « Droit à l'image » (titre, encadré, case) à ceux du code */

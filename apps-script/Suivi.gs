@@ -146,6 +146,7 @@ function suivi_preparer() {
     ajoutees.push(a.groupe.replace(/\n/g, ' ') + ' (' + n + ')');
   });
   suivi_preparerEtat_(sh, ajoutees);
+  suivi_uniformiserTitres_(sh, ajoutees);
   suivi_retirerColonnesParticipants_(sh, ajoutees);
   suivi_feuilleParticipants_(sh.getParent());
   // Colonnes techniques de fin : lien en largeur raisonnable, clé discrète
@@ -186,6 +187,15 @@ function suivi_preparerEtat_(sh, ajoutees) {
   SUIVI_ETATS.forEach(e => regles.push(SpreadsheetApp.newConditionalFormatRule()
     .whenTextEqualTo(e[0]).setBackground(e[1]).setRanges([zone]).build()));
   sh.setConditionalFormatRules(regles);
+}
+
+/* Titres visibles « Prénom NOM … » → « NOM Prénom … » (les clés techniques ne changent pas) */
+function suivi_uniformiserTitres_(sh, ajoutees) {
+  suivi_disposition_(sh);
+  const rg = sh.getRange(SUIVI_L.entete, 1, 1, sh.getLastColumn()), v = rg.getValues();
+  let n = 0;
+  v[0] = v[0].map(t => { const u = String(t).replace(/Pr[ée]nom\s+NOM/g, 'NOM Prénom'); if (u !== String(t)) n++; return u !== String(t) ? u : t; });
+  if (n) { rg.setValues(v); ajoutees.push(n + ' titre(s) « NOM Prénom »'); }
 }
 
 /* Les participants ont leur propre onglet : suppression des blocs « Participant 1…5 » du tableau général */

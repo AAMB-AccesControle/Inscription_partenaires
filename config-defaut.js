@@ -65,7 +65,7 @@ window.CONFIG_DEFAUT = {
     { type: '1', id: 'sectorOther', q: 'Si autres, merci de préciser', req: true, short: 'Secteurs (autres)', condId: 'sector', condVal: 'Autres' },
 
     { type: 'B', q: 'Responsable Décisionnel' },
-    { type: '1', id: 'decisionMakerName', q: 'Prénom NOM', req: true, short: 'Responsable', bc: true },
+    { type: '1', id: 'decisionMakerName', q: 'NOM Prénom', req: true, short: 'Responsable', bc: true },
     { type: '4', id: 'decisionMakerPhone', q: 'Téléphone', req: true, short: 'Tél. responsable' },
     { type: '3', id: 'decisionMakerEmail', q: 'Adresse email', req: true, short: 'Email responsable' },
 
@@ -78,13 +78,13 @@ window.CONFIG_DEFAUT = {
     { type: 'B', q: 'Facturation' },
     { type: '2', id: 'billingAddress', q: 'Adresse postale de facturation', req: true, short: 'Adresse de facturation', bc: true },
     { type: 'B', q: 'Référent facturation' },
-    { type: '1', id: 'billingContactName', q: 'Prénom NOM', req: true, short: 'Référent facturation', bc: true },
+    { type: '1', id: 'billingContactName', q: 'NOM Prénom', req: true, short: 'Référent facturation', bc: true },
     { type: '4', id: 'billingContactPhone', q: 'Téléphone', req: true, short: 'Tél. référent' },
     { type: '3', id: 'billingContactEmail', q: 'Adresse email (comptabilité)', req: true, short: 'Email comptabilité', bc: true },
 
     { type: 'B', q: 'Représentants de votre société présents durant les journées' },
     { type: '11', id: 'rep', q: 'Représentants', max: 30, short: 'Représentants' },
-    { type: '2', id: 'otherPeople', q: 'Autres personnes présentes sur le stand', short: 'Autres personnes sur le stand', info: 'Prénom NOM, une personne par ligne.' },
+    { type: '2', id: 'otherPeople', q: 'Autres personnes présentes sur le stand', short: 'Autres personnes sur le stand', info: 'NOM Prénom, une personne par ligne.' },
 
     { type: 'A', q: '📍 Emplacements et Logistique' },
     { type: 'B', q: 'Emplacements', info: "Coût de l'emplacement standard de 3 m de façade x 2 m de profondeur (6 m²) : 1 900 €.\n\nToute inscription reçue avant le 1er mai 2027 bénéficiera d'une remise de 200 € sur la totalité de l'inscription.\n\nVous avez la possibilité de prendre 2 emplacements accolés. Chaque emplacement comporte une table, deux chaises, l'accès WIFI et une alimentation électrique en 230 V 10/16 A.\n\nCe tarif comprend 4 repas de midi (2 repas par jour) et 1 soirée de gala par emplacement. Les repas et soirées sont multipliés par le nombre d'emplacements réservés.\n\nLes emplacements sont attribués en fonction des dates d'enregistrement de votre participation, de la date de règlement de la location et des disponibilités. Votre enregistrement n'est effectif que lorsque les arrhes de réservation ont été reçues par notre trésorier.\n\nDès réception de votre règlement, un n° d'enregistrement vous est communiqué. Le plan de la salle et le positionnement des emplacements ne pourront cependant être présentés qu'au tout début des Journées. Voir le règlement de participation en fin de formulaire." },
