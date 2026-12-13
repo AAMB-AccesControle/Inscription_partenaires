@@ -196,8 +196,12 @@ function suivi_retirerColonnesParticipants_(sh, ajoutees) {
   cles.push('n° Tel5');
   const cols = [...new Set(cles.map(k => map[suivi_norm_(k)]).filter(Boolean))].sort((a, b) => b - a);
   if (!cols.length) return;
-  // libère les fusions de la ligne des groupes sur ces colonnes avant suppression
-  cols.forEach(c => { try { sh.getRange(SUIVI_L.groupe, c).breakApart(); } catch (e) { /* non fusionnée */ } });
+  // Cellules fusionnées qui touchent ces colonnes : défusionnées, supprimées, puis refusionnées sur ce qui reste
+  const cMin = Math.min.apply(null, cols), cMax = Math.max.apply(null, cols);
+  const fusions = sh.getRange(1, cMin, sh.getMaxRows(), cMax - cMin + 1).getMergedRanges()
+    .map(r => ({ l: r.getRow(), c: r.getColumn(), nl: r.getNumRows(), nc: r.getNumColumns(), v: r.getCell(1, 1).getValue() }));
+  sh.getRange(1, cMin, sh.getMaxRows(), cMax - cMin + 1).getMergedRanges().forEach(r => r.breakApart());
+  const suppr = new Set(cols);
   let i = 0;
   while (i < cols.length) {                      // suppression par paquets contigus, de droite à gauche
     let j = i;
@@ -205,6 +209,14 @@ function suivi_retirerColonnesParticipants_(sh, ajoutees) {
     sh.deleteColumns(cols[j], cols[i] - cols[j] + 1);
     i = j + 1;
   }
+  fusions.forEach(f => {
+    const garde = [];
+    for (let c = f.c; c < f.c + f.nc; c++) if (!suppr.has(c)) garde.push(c - cols.filter(x => x < c).length);
+    if (!garde.length) return;                  // entièrement dans les colonnes supprimées
+    const rg = sh.getRange(f.l, garde[0], f.nl, garde.length);
+    if (garde.length > 1 || f.nl > 1) { try { rg.merge(); } catch (e) { /* fusion impossible : sans incidence */ } }
+    if (f.v !== '' && rg.getCell(1, 1).getValue() === '') rg.getCell(1, 1).setValue(f.v);
+  });
   ajoutees.push(cols.length + ' colonnes participants retirées (onglet Participants)');
 }
 
