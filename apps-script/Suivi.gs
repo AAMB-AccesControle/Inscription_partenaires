@@ -324,10 +324,30 @@ function suivi_participants_(principal, mapP, enregistrements) {
   // formules d'état recalculées pour toutes les lignes (positions à jour)
   if (C("Etat de l'inscription")) lignes.forEach((l, i) => { if (brut(l[C('Clé formulaire') - 1])) l[C("Etat de l'inscription") - 1] = etat(debut + i); });
 
-  if (lignes.length) sh.getRange(debut, 1, lignes.length, w).setValues(lignes);
+  if (lignes.length) {
+    sh.getRange(debut, 1, lignes.length, w).setValues(lignes);
+    suivi_appliquerFormules_(sh, debut, 1, lignes);
+  }
   const reste = nb - lignes.length;
   if (reste > 0) sh.getRange(debut + lignes.length, 1, reste, w).clearContent();
   return { ajoutes: ajout, maj: maj, retires: retire, total: lignes.length };
+}
+
+/* setValues lit les formules selon la langue du classeur (« ; » en français) :
+   on réécrit donc les cellules formules avec setFormulas (syntaxe internationale « , »). */
+function suivi_appliquerFormules_(sh, l0, c0, grille) {
+  const nc = grille.length ? grille[0].length : 0;
+  for (let j = 0; j < nc; j++) {
+    let i = 0;
+    while (i < grille.length) {
+      const f = v => typeof v === 'string' && v.charAt(0) === '=';
+      if (!f(grille[i][j])) { i++; continue; }
+      let k = i;
+      while (k + 1 < grille.length && f(grille[k + 1][j])) k++;
+      sh.getRange(l0 + i, c0 + j, k - i + 1, 1).setFormulas(grille.slice(i, k + 1).map(r => [r[j]]));
+      i = k + 1;
+    }
+  }
 }
 
 function suivi_lettre_(n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
@@ -513,7 +533,9 @@ function suivi_ecrire_(enregistrements) {
     let fin = k;
     while (fin + 1 < cols.length && cols[fin + 1] === cols[fin] + 1) fin++;
     const c0 = cols[k], n = cols[fin] - c0 + 1;
-    sh.getRange(SUIVI_L.debut, c0, nbLig, n).setValues(grille.map(r => r.slice(c0 - 1, c0 - 1 + n)));
+    const bloc = grille.map(r => r.slice(c0 - 1, c0 - 1 + n));
+    sh.getRange(SUIVI_L.debut, c0, nbLig, n).setValues(bloc);
+    suivi_appliquerFormules_(sh, SUIVI_L.debut, c0, bloc);
     k = fin + 1;
   }
   let part = null;
