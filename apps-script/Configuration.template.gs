@@ -398,6 +398,22 @@ function cfg_ajoutMentionContact() {
   CacheService.getScriptCache().remove(CFG_CACHE_KEY);
 }
 
+/* Remet les textes du bloc « Droit à l'image » (titre, encadré, case) à ceux du code */
+function cfg_majDroitImage() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CFG_SHEET);
+  var ids = sh.getRange(2, CFG_COL.id, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]).trim(); });
+  var i = ids.indexOf('droitImage');
+  if (i < 0) { cfg_ajoutDroitImage(); return; }
+  var ligne = i + 2;
+  var j = CFG_DEFAUT.rows.map(function (r) { return r.id; }).indexOf('droitImage');
+  var b = CFG_DEFAUT.rows[j - 2], c = CFG_DEFAUT.rows[j - 1], k = CFG_DEFAUT.rows[j];
+  sh.getRange(ligne - 2, CFG_COL.info).setValue(b.info || '');
+  sh.getRange(ligne - 1, CFG_COL.q).setValue(c.q);
+  sh.getRange(ligne, CFG_COL.opt).setValue(k.options[0].label);
+  CacheService.getScriptCache().remove(CFG_CACHE_KEY);
+  Logger.log("Droit à l'image : textes mis à jour (lignes " + (ligne - 2) + ' à ' + ligne + ')');
+}
+
 /* Ajout ponctuel (déc. 2026) : bloc « Droit à l'image (RGPD) » avec case obligatoire,
    inséré juste après la case « reglementAccepte ». Sans effet s'il existe déjà. */
 function cfg_ajoutDroitImage() {

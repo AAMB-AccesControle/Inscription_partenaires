@@ -1029,11 +1029,11 @@ var CFG_DEFAUT = {
   {
    "type": "B",
    "q": "Droit à l'image (RGPD)",
-   "info": "Les personnes qui préfèrent ne pas apparaître sur les images peuvent le signaler au photographe le jour même ou à jtb.partenaire@aamb.asso.fr : l'AAMB en tiendra compte et retirera sur demande toute image publiée les concernant."
+   "info": "L'acceptation de ces conditions est obligatoire pour participer aux Journées Techniques Biomédicales. L'AAMB n'aura pas à éviter de photographier ou de filmer certaines personnes, ni à flouter les images."
   },
   {
    "type": "C",
-   "q": "Des photographies et des vidéos seront réalisées pendant les Journées Techniques Biomédicales (stands, conférences, ateliers, repas et soirées). Les exposants, leurs représentants et les personnes présentes sur les stands sont susceptibles d'être photographiés ou filmés. Ces images pourront être utilisées par l'AAMB, sans contrepartie, pour sa communication : site internet, réseaux sociaux, Journal de l'AAMB, lettres d'information, présentations et supports de promotion des prochaines éditions. Conformément au RGPD, chaque personne peut s'opposer à l'utilisation de son image ou en demander le retrait en écrivant à jtb.partenaire@aamb.asso.fr."
+   "q": "Des photographies et des vidéos seront réalisées tout au long des Journées Techniques Biomédicales (stands, conférences, ateliers, repas et soirées). En vous inscrivant, vous acceptez que toutes les personnes de votre société présentes à l'événement soient photographiées et filmées, et que ces images soient utilisées librement et sans contrepartie par l'AAMB pour sa communication : site internet, réseaux sociaux, Journal de l'AAMB, lettres d'information, présentations et supports de promotion des prochaines éditions. L'acceptation de ces conditions est obligatoire pour participer."
   },
   {
    "type": "8",
@@ -1043,7 +1043,7 @@ var CFG_DEFAUT = {
    "short": "Droit à l'image",
    "options": [
     {
-     "label": "En participant à ce congrès, j'accepte que les photographies et vidéos prises lors de l'événement puissent être utilisées par l'AAMB dans ses publications et supports de communication, et je m'engage à en informer les personnes de ma société qui seront présentes"
+     "label": "J'accepte, pour moi-même et pour les personnes de ma société présentes à l'événement, d'être photographiés et filmés, et que ces images soient utilisées par l'AAMB dans ses publications et supports de communication. Je m'engage à en informer ces personnes avant l'événement."
     }
    ]
   }
@@ -1392,6 +1392,22 @@ function cfg_ajoutMentionContact() {
     sh.getRange(ligne + 1, 1, 1, 2).setValues([[mention.q, typeC]]);
   }
   CacheService.getScriptCache().remove(CFG_CACHE_KEY);
+}
+
+/* Remet les textes du bloc « Droit à l'image » (titre, encadré, case) à ceux du code */
+function cfg_majDroitImage() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CFG_SHEET);
+  var ids = sh.getRange(2, CFG_COL.id, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]).trim(); });
+  var i = ids.indexOf('droitImage');
+  if (i < 0) { cfg_ajoutDroitImage(); return; }
+  var ligne = i + 2;
+  var j = CFG_DEFAUT.rows.map(function (r) { return r.id; }).indexOf('droitImage');
+  var b = CFG_DEFAUT.rows[j - 2], c = CFG_DEFAUT.rows[j - 1], k = CFG_DEFAUT.rows[j];
+  sh.getRange(ligne - 2, CFG_COL.info).setValue(b.info || '');
+  sh.getRange(ligne - 1, CFG_COL.q).setValue(c.q);
+  sh.getRange(ligne, CFG_COL.opt).setValue(k.options[0].label);
+  CacheService.getScriptCache().remove(CFG_CACHE_KEY);
+  Logger.log("Droit à l'image : textes mis à jour (lignes " + (ligne - 2) + ' à ' + ligne + ')');
 }
 
 /* Ajout ponctuel (déc. 2026) : bloc « Droit à l'image (RGPD) » avec case obligatoire,
