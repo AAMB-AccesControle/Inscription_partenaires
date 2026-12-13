@@ -273,8 +273,9 @@ function suivi_participants_(principal, mapP, enregistrements) {
   // Formule « État » : lit la colonne d'état du tableau général (suit les déplacements/renommages)
   const cEtat = mapP[suivi_norm_(SUIVI_CLE_ETAT)], cCle = mapP[suivi_norm_('Clé formulaire')];
   const nomP = "'" + principal.getName().replace(/'/g, "''") + "'!";
+  const sep = suivi_separateur_(principal.getParent());
   const etat = r => (cEtat && cCle)
-    ? '=IFERROR(INDEX(' + nomP + suivi_lettre_(cEtat) + ':' + suivi_lettre_(cEtat) + ',MATCH($' + suivi_lettre_(C('Clé formulaire')) + r + ',' + nomP + suivi_lettre_(cCle) + ':' + suivi_lettre_(cCle) + ',0)),"")'
+    ? '=IFERROR(INDEX(' + nomP + suivi_lettre_(cEtat) + ':' + suivi_lettre_(cEtat) + sep + 'MATCH($' + suivi_lettre_(C('Clé formulaire')) + r + sep + nomP + suivi_lettre_(cCle) + ':' + suivi_lettre_(cCle) + sep + '0))' + sep + '"")'
     : '';
 
   let ajout = 0, maj = 0, retire = 0;
@@ -348,6 +349,12 @@ function suivi_appliquerFormules_(sh, l0, c0, grille) {
       i = k + 1;
     }
   }
+}
+
+/* Séparateur d'arguments des formules selon la langue du classeur (« ; » en français) */
+function suivi_separateur_(ss) {
+  const loc = String(ss.getSpreadsheetLocale() || 'en');
+  return /^(fr|de|es|it|pt|nl|ru|pl|sv|da|fi|nb|no|cs|tr|el|hu|ro|uk|ca|bg|hr|sk|sl|lt|lv|et|id|vi|af|sr)/i.test(loc) ? ';' : ',';
 }
 
 function suivi_lettre_(n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
