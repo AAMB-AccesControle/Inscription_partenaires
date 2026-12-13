@@ -28,7 +28,7 @@ const SUIVI_AJOUTS = [
   { apres: 'n° Tel F', groupe: 'Contact journées', titres: ['Prénom NOM <E-mail> CJ', 'n° Tel CJ'] },
   { avant: 'Mercredi R', groupe: 'Repas Midi\n(inclus)', titres: ['Mercredi I', 'Jeudi I'], total: true },
   { apres: 'A payer G', groupe: 'Végétaliens', titres: ['Mercredi V', 'Jeudi V', 'Terroir V', 'Gala V'], total: true },
-  { fin: true, groupe: 'FORMULAIRE EN LIGNE', titres: ['Autres participants', 'Humanitaire', 'Remise anticipée', 'Dernière modif.', 'Lien modification', 'Clé formulaire'] }
+  { fin: true, groupe: 'FORMULAIRE EN LIGNE', titres: ['Humanitaire', 'Remise anticipée', 'Dernière modif.', 'Lien modification', 'Clé formulaire'] }
 ];
 
 /* Colonne « État de l'inscription » : liste déroulante ; « 1 - … » posé automatiquement
@@ -200,10 +200,17 @@ function suivi_uniformiserTitres_(sh, ajoutees) {
 
 /* Les participants ont leur propre onglet : suppression des blocs « Participant 1…5 » du tableau général */
 function suivi_retirerColonnesParticipants_(sh, ajoutees) {
-  const map = suivi_colonnes_(sh);
   const cles = [];
   for (let p = 1; p <= 5; p++) cles.push('Prénom NOM <E-mail> P' + p, 'Prénom NOM P' + p, 'n° Tel P' + p);
   cles.push('n° Tel5');
+  suivi_retirerColonnes_(sh, cles, 'colonnes participants retirées (onglet Participants)', ajoutees);
+  // champ « Autres personnes présentes sur le stand » supprimé du formulaire (déc. 2026)
+  suivi_retirerColonnes_(sh, ['Autres participants'], 'colonne « Autres participants » retirée', ajoutees);
+}
+
+/* Supprime les colonnes identifiées par leur clé technique (sans effet si déjà absentes) */
+function suivi_retirerColonnes_(sh, cles, libelle, ajoutees) {
+  const map = suivi_colonnes_(sh);
   const cols = [...new Set(cles.map(k => map[suivi_norm_(k)]).filter(Boolean))].sort((a, b) => b - a);
   if (!cols.length) return;
   // Cellules fusionnées qui touchent ces colonnes : défusionnées, supprimées, puis refusionnées sur ce qui reste
@@ -227,7 +234,7 @@ function suivi_retirerColonnesParticipants_(sh, ajoutees) {
     if (garde.length > 1 || f.nl > 1) { try { rg.merge(); } catch (e) { /* fusion impossible : sans incidence */ } }
     if (f.v !== '' && rg.getCell(1, 1).getValue() === '') rg.getCell(1, 1).setValue(f.v);
   });
-  ajoutees.push(cols.length + ' colonnes participants retirées (onglet Participants)');
+  ajoutees.push(cols.length + ' ' + libelle);
 }
 
 /* ---------------------------------------------------------------------
@@ -437,7 +444,6 @@ function suivi_cellules_(d, P, ligne) {
 
   // Participants : détaillés dans l'onglet « Participants » (une ligne par personne) ; ici le nombre seulement
   c['Nb P'] = suivi_representants_(d).length;
-  c['Autres participants'] = String(v('otherPeople')).trim();
   return c;
 }
 

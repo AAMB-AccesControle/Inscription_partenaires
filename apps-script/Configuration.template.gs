@@ -398,6 +398,21 @@ function cfg_ajoutMentionContact() {
   CacheService.getScriptCache().remove(CFG_CACHE_KEY);
 }
 
+/* Supprime de la feuille Configuration la ligne d'une question (par son identifiant) */
+function cfg_supprimerQuestion_(id) {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CFG_SHEET);
+  var ids = sh.getRange(2, CFG_COL.id, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]).trim(); });
+  var i = ids.indexOf(id);
+  if (i < 0) { Logger.log('Question « ' + id + ' » déjà absente'); return false; }
+  sh.deleteRow(i + 2);
+  CacheService.getScriptCache().remove(CFG_CACHE_KEY);
+  Logger.log('Question « ' + id + ' » supprimée (ligne ' + (i + 2) + ')');
+  return true;
+}
+
+/* Déc. 2026 : le champ « Autres personnes présentes sur le stand » ne sert plus */
+function cfg_retirerAutresPersonnes() { cfg_supprimerQuestion_('otherPeople'); }
+
 /* Uniformise « Prénom NOM » → « NOM Prénom » dans les questions et textes d'aide */
 function cfg_uniformiserNoms() {
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CFG_SHEET);
