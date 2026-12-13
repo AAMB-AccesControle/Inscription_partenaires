@@ -46,7 +46,8 @@ var CFG_PARAMS = [
   ['libelleRemise', 'Libellé de la remise (récap et bon de commande)'],
   ['mentionPaiement', 'Mention de paiement (bon de commande et email)'],
   ['texteCachet', 'Texte de la case cachet (bon de commande)'],
-  ['piecesJointes', 'Documents joints à l\'email (fichiers PDF déposés sur GitHub, séparés par des virgules)']
+  ['piecesJointes', 'Documents joints à l\'email (fichiers PDF déposés sur GitHub, séparés par des virgules)'],
+  ['imageLieu', 'Photo du lieu en haut du formulaire et de l\'email (fichier image déposé sur GitHub, vide = pas de photo)']
 ];
 
 /* Questions actuelles du formulaire (copie de config-defaut.js) :
@@ -73,7 +74,8 @@ var CFG_DEFAUT = {
   "libelleRemise": "Remise inscription avant le 1er mai 2027",
   "mentionPaiement": "Pour l'ENREGISTREMENT DÉFINITIF de votre inscription, merci d'effectuer un premier versement de 500,00 € TTC dans les 15 jours suivant l'inscription (virement à privilégier).",
   "texteCachet": "Cachet de l'entreprise (à apposer et signer)",
-  "piecesJointes": "etiquette_insertions_sacoches_lots.pdf, etiquette_stand.pdf"
+  "piecesJointes": "etiquette_insertions_sacoches_lots.pdf, etiquette_stand.pdf",
+  "imageLieu": "diagora-web.jpg"
  },
  "rows": [
   {

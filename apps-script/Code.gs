@@ -206,10 +206,12 @@ function sendConfirmationEmail(data) {
         (ecart ? '<br><br>Écart par rapport au montant précédent : <strong>' + (ecart > 0 ? '+ ' : '') + fmt(ecart) + '</strong>' : '') + '</div>'
       : '';
 
+    const photo = imageLieu_(P.imageLieu);
     const htmlBody =
       '<div style="font-family:Arial,sans-serif;max-width:800px;margin:0 auto;background:#f2f5f7;padding:20px;">' +
         '<div style="text-align:center;margin-bottom:16px;"><img src="' + LOGO_URL + '" alt="AAMB" style="max-width:150px;height:auto;"></div>' +
-        '<div style="background:#0a4c6a;padding:28px;border-radius:10px 10px 0 0;text-align:center;">' +
+        (photo ? '<div style="border-radius:10px 10px 0 0;overflow:hidden;line-height:0;"><img src="cid:lieu" alt="' + esc(P.adresseLieu || 'Lieu du congrès') + '" width="800" style="display:block;width:100%;max-width:800px;height:auto;border:0;"></div>' : '') +
+        '<div style="background:#0a4c6a;padding:28px;border-radius:' + (photo ? '0' : '10px 10px 0 0') + ';text-align:center;">' +
           '<h1 style="color:#fff;margin:0;font-size:24px;">' + (isUpdate ? '✏️ Inscription partenaire modifiée' : '✓ Formulaire Partenaire Pré-enregistré') + '</h1>' +
           '<p style="color:rgba(255,255,255,.9);margin:10px 0 0;font-size:15px;">' + esc(P.titre) + ' — ' + esc(data.companyName || '') + '</p>' +
         '</div>' +
@@ -250,7 +252,9 @@ function sendConfirmationEmail(data) {
     // Documents fixes (étiquettes colis…) hébergés à côté du formulaire sur GitHub Pages
     piecesJointesFixes_().forEach(b => attachments.push(b));
 
-    MailApp.sendEmail({ to: recipient, cc: emailCopie_(), replyTo: contact, subject: subject, htmlBody: htmlBody, attachments: attachments, name: P.titre || "AAMB" });
+    const mail = { to: recipient, cc: emailCopie_(), replyTo: contact, subject: subject, htmlBody: htmlBody, attachments: attachments, name: P.titre || "AAMB" };
+    if (photo) mail.inlineImages = { lieu: photo };
+    MailApp.sendEmail(mail);
     Logger.log("✅ Email envoyé à " + recipient + " (" + attachments.length + " PJ)");
     return "OK";
   } catch (err) {
@@ -286,6 +290,18 @@ function emailCopie_() {
    Seuls des noms de fichiers simples sont acceptés (pas de chemin ni d'adresse externe). */
 const PJ_BASE_URL = 'https://aamb-accescontrole.github.io/Inscription_partenaires/';
 const PJ_DEFAUT = 'etiquette_insertions_sacoches_lots.pdf, etiquette_stand.pdf';
+
+/* Photo du lieu intégrée au mail (pièce « inline », pas d'image externe à télécharger).
+   Nom de fichier simple uniquement, lu sur GitHub Pages ; null si absente. */
+function imageLieu_(nom) {
+  nom = String(nom || '').trim();
+  if (!/^[\w.\- ]+\.(jpe?g|png|webp)$/i.test(nom) || nom.indexOf('..') >= 0) return null;
+  try {
+    const rep = UrlFetchApp.fetch(PJ_BASE_URL + encodeURIComponent(nom), { muteHttpExceptions: true, followRedirects: true });
+    if (rep.getResponseCode() !== 200) { Logger.log('⚠️ Photo du lieu introuvable : ' + nom); return null; }
+    return rep.getBlob().setName(nom);
+  } catch (err) { Logger.log('❌ Photo du lieu : ' + err); return null; }
+}
 
 function piecesJointesFixes_() {
   let liste = PJ_DEFAUT;

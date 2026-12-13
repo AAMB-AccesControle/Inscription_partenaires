@@ -21,6 +21,11 @@ body { font-family: 'Segoe UI', -apple-system, Roboto, 'Helvetica Neue', Arial, 
 .header h1 { font-size: 24px; font-weight: 600; letter-spacing: .2px; }
 .header .subtitle { font-size: 14px; opacity: .85; margin-top: 4px; }
 .header .place { font-size: 12.5px; opacity: .75; margin-top: 4px; }
+.venue { position: relative; margin: 0; background: #0a4c6a; overflow: hidden; }
+.venue img { display: block; width: 100%; height: auto; max-height: 300px; object-fit: cover; }
+.venue figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 32px 12px; color: #fff; font-size: 14px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.6); background: linear-gradient(transparent, rgba(0,0,0,.55)); }
+@media (max-width: 600px) { .venue img { max-height: 180px; } .venue figcaption { padding: 16px 16px 8px; font-size: 12.5px; } }
+@media print { .venue { display: none; } }
 .section-title, .sub-section-title { position: relative; padding-right: 36px; }
 /* pas de « transform » ici : il enfermerait la bulle sous les titres suivants */
 .help-wrap { position: absolute; right: 0; top: 50%; margin-top: -13px; }
@@ -171,6 +176,10 @@ noscript div { padding: 30px; text-align: center; }
       <span class="mode-badge" id="modeBadge" hidden>✏️ Modification de votre inscription</span>
     </div>
   </header>
+  <figure class="venue" id="venue" hidden>
+    <img id="venueImg" alt="Lieu du congrès" width="1200" height="678" decoding="async">
+    <figcaption id="venueCaption"></figcaption>
+  </figure>
 
   <ol class="stepper" id="stepper" aria-label="Étapes du formulaire"></ol>
   <div class="progress-bar"><div class="progress-fill" id="progressBar" style="width:0"></div></div>
@@ -193,9 +202,9 @@ noscript div { padding: 30px; text-align: center; }
 <div class="live-total" id="liveTotal" hidden><span>Total estimé :</span><strong id="liveTotalValue">0,00 € TTC</strong></div>
 <div class="toast" id="toast" role="alert"></div>
 
-<script src="jspdf.umd.min.js?v=1.6"></script>
-<script src="config-defaut.js?v=1.6"></script>
-<script src="pdf.js?v=1.6"></script>
-<script src="app.js?v=1.6"></script>
+<script src="jspdf.umd.min.js?v=1.7"></script>
+<script src="config-defaut.js?v=1.7"></script>
+<script src="pdf.js?v=1.7"></script>
+<script src="app.js?v=1.7"></script>
 </body>
 </html>

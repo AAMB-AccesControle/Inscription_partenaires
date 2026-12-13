@@ -6,7 +6,7 @@
 'use strict';
 
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxrBpkvroCmgWB-bK0Kt6ZEeNgTUjVcVZMyH8OtTCDsrXIw8PJhrfCgoZWkMoJZ7aM/exec';
-const APP_VERSION = '1.6';
+const APP_VERSION = '1.7';
 const CONFIG_CACHE_KEY = 'aamb_partenaire_config_v1';
 const CONFIG_TIMEOUT_MS = 8000;
 
@@ -282,6 +282,15 @@ function renderAll(keepValues) {
   $('#evtTitle').textContent = p.titre;
   $('#evtSubtitle').textContent = p.sousTitre;
   $('#evtPlace').textContent = [p.lieuDates, p.adresseLieu].filter(Boolean).join(' — ');
+  // Photo du lieu (paramètre imageLieu : fichier déposé sur GitHub) — masquée si absente ou introuvable
+  const venue = $('#venue'), img = $('#venueImg'), fic = String(p.imageLieu || '').trim();
+  if (venue && img && /^[\w.\- ]+\.(jpe?g|png|webp)$/i.test(fic)) {
+    img.onerror = () => { venue.hidden = true; };
+    img.onload = () => { venue.hidden = false; };
+    img.alt = 'Lieu du congrès' + (p.adresseLieu ? ' : ' + p.adresseLieu : '');
+    $('#venueCaption').textContent = p.lieuDates || p.adresseLieu || '';
+    if (img.getAttribute('src') !== fic) img.src = fic;
+  } else if (venue) venue.hidden = true;
   $('#footerContact').innerHTML = 'Une question ? <a href="mailto:' + esc(p.emailContact) + '">' + esc(p.emailContact) + '</a>';
 
   const host = $('#steps');
@@ -686,7 +695,7 @@ async function submitForm() {
       e: stripEmoji(r.step), b: r.block, l: r.label, v: r.visible ? r.display : '(supprimé)',
       m: r.priced && r.visible ? Math.round(r.amount * 100) / 100 : null, c: !!r.changed, a: r.changed ? r.before : ''
     }));
-    data.params = { titre: S.config.params.titre, nomEvenement: S.config.params.nomEvenement, lieuDates: S.config.params.lieuDates, emailContact: S.config.params.emailContact, mentionPaiement: S.config.params.mentionPaiement || '' };
+    data.params = { titre: S.config.params.titre, nomEvenement: S.config.params.nomEvenement, lieuDates: S.config.params.lieuDates, emailContact: S.config.params.emailContact, mentionPaiement: S.config.params.mentionPaiement || '', imageLieu: S.config.params.imageLieu || '', adresseLieu: S.config.params.adresseLieu || '' };
     btn.textContent = 'Envoi en cours...';
     await sendToScript(data);
     try { window.localStorage.removeItem('aamb_partenaire_brouillon'); } catch (e) { /* ignore */ }
