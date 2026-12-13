@@ -254,7 +254,7 @@ function sendConfirmationEmail(data) {
 
     const mail = { to: recipient, cc: emailCopie_(), replyTo: contact, subject: subject, htmlBody: htmlBody, attachments: attachments, name: P.titre || "AAMB" };
     if (photo) mail.inlineImages = { lieu: photo };
-    MailApp.sendEmail(mail);
+    envoyerMail_(mail, contact);
     Logger.log("✅ Email envoyé à " + recipient + " (" + attachments.length + " PJ)");
     return "OK";
   } catch (err) {
@@ -272,6 +272,35 @@ function sectionHtml_(title, rowsHtml) {
 
 /* Adresse(s) en copie des emails : feuille Paramètres (emailCopie, sinon emailContact).
    Plusieurs adresses possibles, séparées par des virgules. */
+/* Envoi avec l'adresse de l'AAMB comme expéditeur (ex. jtb.partenaire@aamb.asso.fr) si elle est
+   déclarée dans Gmail (« Envoyer des e-mails en tant que ») sur le compte qui exécute le script.
+   Sinon : envoi classique depuis ce compte (le nom affiché et l'adresse de réponse restent ceux de l'AAMB). */
+function envoyerMail_(mail, expediteur) {
+  expediteur = String(expediteur || '').trim().toLowerCase();
+  try {
+    if (expediteur && expediteur !== String(Session.getEffectiveUser().getEmail()).toLowerCase()) {
+      const alias = GmailApp.getAliases().map(a => String(a).toLowerCase());
+      if (alias.indexOf(expediteur) >= 0) {
+        const opt = { htmlBody: mail.htmlBody, cc: mail.cc, replyTo: mail.replyTo, name: mail.name, attachments: mail.attachments, from: expediteur };
+        if (mail.inlineImages) opt.inlineImages = mail.inlineImages;
+        GmailApp.sendEmail(mail.to, mail.subject, 'Voir la version HTML de ce message.', opt);
+        return 'alias';
+      }
+      Logger.log('ℹ️ ' + expediteur + " n'est pas déclarée en « Envoyer en tant que » : envoi depuis le compte du script.");
+    }
+  } catch (err) { Logger.log('⚠️ Envoi via alias impossible (' + err + ') : envoi classique.'); }
+  MailApp.sendEmail(mail);
+  return 'compte';
+}
+
+/* À lancer depuis l'éditeur : autorise l'envoi Gmail et indique les adresses d'expédition disponibles */
+function testExpediteur() {
+  const moi = Session.getEffectiveUser().getEmail();
+  const alias = GmailApp.getAliases();
+  Logger.log('Compte du script : ' + moi);
+  Logger.log('Adresses « Envoyer en tant que » : ' + (alias.length ? alias.join(', ') : 'aucune'));
+}
+
 function emailCopie_() {
   try {
     const sp = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Paramètres');
