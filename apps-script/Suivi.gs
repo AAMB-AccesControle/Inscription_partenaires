@@ -117,6 +117,8 @@ function suivi_preparer() {
   const sh = suivi_ouvrir_();
   const ajoutees = [];
   if (suivi_creerLigneCles_(sh)) ajoutees.push('ligne technique masquée');
+  // Fuseau horaire du classeur (la conversion depuis Excel l'avait laissé en heure américaine)
+  try { const ss = sh.getParent(); if (ss.getSpreadsheetTimeZone() !== 'Europe/Paris') { ss.setSpreadsheetTimeZone('Europe/Paris'); ajoutees.push('fuseau horaire Europe/Paris'); } } catch (e) { /* facultatif */ }
   SUIVI_AJOUTS.forEach(a => {
     let map = suivi_colonnes_(sh);
     if (map[suivi_norm_(a.titres[0])]) return;               // déjà en place
