@@ -398,6 +398,33 @@ function cfg_ajoutMentionContact() {
   CacheService.getScriptCache().remove(CFG_CACHE_KEY);
 }
 
+/* Ajout ponctuel (déc. 2026) : bloc « Droit à l'image (RGPD) » avec case obligatoire,
+   inséré juste après la case « reglementAccepte ». Sans effet s'il existe déjà. */
+function cfg_ajoutDroitImage() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(CFG_SHEET);
+  var ids = sh.getRange(2, CFG_COL.id, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]).trim(); });
+  if (ids.indexOf('droitImage') >= 0) { Logger.log("Droit à l'image : déjà présent"); return; }
+  var apres = ids.indexOf('reglementAccepte');
+  if (apres < 0) throw new Error('Ligne reglementAccepte introuvable');
+  var ligneApres = apres + 2;
+  var i0 = CFG_DEFAUT.rows.map(function (r) { return r.id; }).indexOf('droitImage');
+  var nouvelles = CFG_DEFAUT.rows.slice(i0 - 2, i0 + 1);           // titre B, texte C, case à cocher
+  var nbCols = CFG_COL.opt - 1 + CFG_NB_PROPOSITIONS * 2;
+  var typeLabel = {}; CFG_TYPES.forEach(function (t) { typeLabel[t.split(' - ')[0]] = t; });
+  var values = nouvelles.map(function (r) {
+    var line = new Array(nbCols).fill('');
+    line[CFG_COL.q - 1] = r.q; line[CFG_COL.type - 1] = typeLabel[r.type] || r.type; line[CFG_COL.info - 1] = r.info || '';
+    if (r.id) { line[CFG_COL.req - 1] = r.req ? 'Oui' : 'Non'; line[CFG_COL.short - 1] = r.short || ''; line[CFG_COL.bc - 1] = r.bc ? 'Oui' : 'Non'; line[CFG_COL.id - 1] = r.id; }
+    (r.options || []).forEach(function (o, k) { line[CFG_COL.opt - 1 + k * 2] = o.label; if (o.price) line[CFG_COL.opt + k * 2] = o.price; });
+    return line;
+  });
+  sh.insertRowsAfter(ligneApres, values.length);
+  sh.getRange(ligneApres + 1, 1, values.length, nbCols).setValues(values);
+  CacheService.getScriptCache().remove(CFG_CACHE_KEY);
+  Logger.log("Droit à l'image : " + values.length + ' lignes ajoutées après la ligne ' + ligneApres);
+}
+
 /* Ajout ponctuel (déc. 2026) : bloc « Contact référent pour les journées »
    inséré juste après la ligne decisionMakerEmail, sans toucher au reste. */
 function cfg_ajoutContactJournees() {

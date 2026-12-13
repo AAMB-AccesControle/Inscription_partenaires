@@ -1025,6 +1025,27 @@ var CFG_DEFAUT = {
      "label": "J'ai pris connaissance du règlement de participation et des règlements financiers, et je l'accepte"
     }
    ]
+  },
+  {
+   "type": "B",
+   "q": "Droit à l'image (RGPD)",
+   "info": "Les personnes qui préfèrent ne pas apparaître sur les images peuvent le signaler au photographe le jour même ou à jtb.partenaire@aamb.asso.fr : l'AAMB en tiendra compte et retirera sur demande toute image publiée les concernant."
+  },
+  {
+   "type": "C",
+   "q": "Des photographies et des vidéos seront réalisées pendant les Journées Techniques Biomédicales (stands, conférences, ateliers, repas et soirées). Les exposants, leurs représentants et les personnes présentes sur les stands sont susceptibles d'être photographiés ou filmés. Ces images pourront être utilisées par l'AAMB, sans contrepartie, pour sa communication : site internet, réseaux sociaux, Journal de l'AAMB, lettres d'information, présentations et supports de promotion des prochaines éditions. Conformément au RGPD, chaque personne peut s'opposer à l'utilisation de son image ou en demander le retrait en écrivant à jtb.partenaire@aamb.asso.fr."
+  },
+  {
+   "type": "8",
+   "id": "droitImage",
+   "q": "Autorisation d'utilisation des images",
+   "req": true,
+   "short": "Droit à l'image",
+   "options": [
+    {
+     "label": "En participant à ce congrès, j'accepte que les photographies et vidéos prises lors de l'événement puissent être utilisées par l'AAMB dans ses publications et supports de communication, et je m'engage à en informer les personnes de ma société qui seront présentes"
+    }
+   ]
   }
  ]
 };
@@ -1371,6 +1392,33 @@ function cfg_ajoutMentionContact() {
     sh.getRange(ligne + 1, 1, 1, 2).setValues([[mention.q, typeC]]);
   }
   CacheService.getScriptCache().remove(CFG_CACHE_KEY);
+}
+
+/* Ajout ponctuel (déc. 2026) : bloc « Droit à l'image (RGPD) » avec case obligatoire,
+   inséré juste après la case « reglementAccepte ». Sans effet s'il existe déjà. */
+function cfg_ajoutDroitImage() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(CFG_SHEET);
+  var ids = sh.getRange(2, CFG_COL.id, sh.getLastRow() - 1, 1).getValues().map(function (r) { return String(r[0]).trim(); });
+  if (ids.indexOf('droitImage') >= 0) { Logger.log("Droit à l'image : déjà présent"); return; }
+  var apres = ids.indexOf('reglementAccepte');
+  if (apres < 0) throw new Error('Ligne reglementAccepte introuvable');
+  var ligneApres = apres + 2;
+  var i0 = CFG_DEFAUT.rows.map(function (r) { return r.id; }).indexOf('droitImage');
+  var nouvelles = CFG_DEFAUT.rows.slice(i0 - 2, i0 + 1);           // titre B, texte C, case à cocher
+  var nbCols = CFG_COL.opt - 1 + CFG_NB_PROPOSITIONS * 2;
+  var typeLabel = {}; CFG_TYPES.forEach(function (t) { typeLabel[t.split(' - ')[0]] = t; });
+  var values = nouvelles.map(function (r) {
+    var line = new Array(nbCols).fill('');
+    line[CFG_COL.q - 1] = r.q; line[CFG_COL.type - 1] = typeLabel[r.type] || r.type; line[CFG_COL.info - 1] = r.info || '';
+    if (r.id) { line[CFG_COL.req - 1] = r.req ? 'Oui' : 'Non'; line[CFG_COL.short - 1] = r.short || ''; line[CFG_COL.bc - 1] = r.bc ? 'Oui' : 'Non'; line[CFG_COL.id - 1] = r.id; }
+    (r.options || []).forEach(function (o, k) { line[CFG_COL.opt - 1 + k * 2] = o.label; if (o.price) line[CFG_COL.opt + k * 2] = o.price; });
+    return line;
+  });
+  sh.insertRowsAfter(ligneApres, values.length);
+  sh.getRange(ligneApres + 1, 1, values.length, nbCols).setValues(values);
+  CacheService.getScriptCache().remove(CFG_CACHE_KEY);
+  Logger.log("Droit à l'image : " + values.length + ' lignes ajoutées après la ligne ' + ligneApres);
 }
 
 /* Ajout ponctuel (déc. 2026) : bloc « Contact référent pour les journées »
