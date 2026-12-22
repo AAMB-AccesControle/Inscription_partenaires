@@ -33,7 +33,7 @@ window.CONFIG_DEFAUT = {
     libelleRemise: 'Remise inscription avant le 1er mai 2027',
     mentionPaiement: "Pour l'ENREGISTREMENT DÉFINITIF de votre inscription, merci d'effectuer un premier versement de 500,00 € TTC dans les 15 jours suivant l'inscription (virement à privilégier).",
     texteCachet: "Cachet de l'entreprise (à apposer et signer)",
-    piecesJointes: 'etiquette_insertions_sacoches_lots.pdf, etiquette_stand.pdf',
+    piecesJointes: 'etiquette_insertions_sacoches_lots.pdf, etiquette_stand.pdf, RIB_AAMB_CM.pdf',
     imageLieu: 'diagora-web.jpg'
   },
   rows: [

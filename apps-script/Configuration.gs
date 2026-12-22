@@ -74,7 +74,7 @@ var CFG_DEFAUT = {
   "libelleRemise": "Remise inscription avant le 1er mai 2027",
   "mentionPaiement": "Pour l'ENREGISTREMENT DÉFINITIF de votre inscription, merci d'effectuer un premier versement de 500,00 € TTC dans les 15 jours suivant l'inscription (virement à privilégier).",
   "texteCachet": "Cachet de l'entreprise (à apposer et signer)",
-  "piecesJointes": "etiquette_insertions_sacoches_lots.pdf, etiquette_stand.pdf",
+  "piecesJointes": "etiquette_insertions_sacoches_lots.pdf, etiquette_stand.pdf, RIB_AAMB_CM.pdf",
   "imageLieu": "diagora-web.jpg"
  },
  "rows": [
@@ -1387,6 +1387,26 @@ function cfg_ajoutMentionContact() {
   }
   CacheService.getScriptCache().remove(CFG_CACHE_KEY);
 }
+
+/* Ajoute un fichier à la liste « piecesJointes » de la feuille Paramètres (sans doublon) */
+function cfg_ajouterPieceJointe_(nom) {
+  var sp = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CFG_PARAMS_SHEET);
+  var v = sp.getRange(2, 1, sp.getLastRow() - 1, 3).getValues();
+  for (var i = 0; i < v.length; i++) {
+    if (String(v[i][2]).trim() !== 'piecesJointes') continue;
+    var liste = String(v[i][1]).split(/[,;\n]+/).map(function (x) { return x.trim(); }).filter(String);
+    if (liste.indexOf(nom) >= 0) { Logger.log(nom + ' : déjà dans les pièces jointes'); return; }
+    liste.push(nom);
+    sp.getRange(i + 2, 2).setValue(liste.join(', '));
+    CacheService.getScriptCache().remove(CFG_CACHE_KEY);
+    Logger.log('Pièces jointes : ' + liste.join(', '));
+    return;
+  }
+  throw new Error('Paramètre « piecesJointes » introuvable dans Paramètres');
+}
+
+/* Déc. 2026 : RIB de l'AAMB joint à chaque email de confirmation */
+function cfg_ajoutRIB() { cfg_ajouterPieceJointe_('RIB_AAMB_CM.pdf'); }
 
 /* Supprime de la feuille Configuration la ligne d'une question (par son identifiant) */
 function cfg_supprimerQuestion_(id) {

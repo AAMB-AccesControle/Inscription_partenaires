@@ -318,7 +318,7 @@ function emailCopie_() {
    séparés par des virgules, déposés à la racine du dépôt GitHub (servis par GitHub Pages).
    Seuls des noms de fichiers simples sont acceptés (pas de chemin ni d'adresse externe). */
 const PJ_BASE_URL = 'https://aamb-accescontrole.github.io/Inscription_partenaires/';
-const PJ_DEFAUT = 'etiquette_insertions_sacoches_lots.pdf, etiquette_stand.pdf';
+const PJ_DEFAUT = 'etiquette_insertions_sacoches_lots.pdf, etiquette_stand.pdf, RIB_AAMB_CM.pdf';
 
 /* Photo du lieu intégrée au mail (pièce « inline », pas d'image externe à télécharger).
    Nom de fichier simple uniquement, lu sur GitHub Pages ; null si absente. */
